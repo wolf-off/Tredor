@@ -1,0 +1,46 @@
+<div class="page">
+  <div class="page-header">
+    <h1>Subjects</h1>
+    <a class="btn btn-primary" routerLink="/subjects/new">New subject</a>
+  </div>
+
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <p>Loading…</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Code</th>
+          <th>Description</th>
+          <th>Created</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of subjects; track item.id) {
+          <tr>
+            <td>{{ item.id }}</td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.code ?? '—' }}</td>
+            <td>{{ item.description ?? '—' }}</td>
+            <td>{{ item.createdAt | date: 'medium' }}</td>
+            <td class="actions">
+              <a class="btn" [routerLink]="['/subjects', item.id, 'edit']">Edit</a>
+              <button class="btn btn-danger" (click)="remove(item)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty">No subjects yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

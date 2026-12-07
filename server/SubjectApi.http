@@ -1,0 +1,32 @@
+@SubjectApi_HostAddress = http://localhost:5180
+
+GET {{SubjectApi_HostAddress}}/api/subjects
+Accept: application/json
+
+###
+
+POST {{SubjectApi_HostAddress}}/api/subjects
+Content-Type: application/json
+
+{
+  "name": "Mathematics",
+  "code": "MATH101",
+  "description": "Introduction to mathematics"
+}
+
+###
+
+PUT {{SubjectApi_HostAddress}}/api/subjects/1
+Content-Type: application/json
+
+{
+  "name": "Mathematics",
+  "code": "MATH101",
+  "description": "Updated description"
+}
+
+###
+
+DELETE {{SubjectApi_HostAddress}}/api/subjects/1
+
+###
