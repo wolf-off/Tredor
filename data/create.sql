@@ -80,7 +80,7 @@ CREATE TABLE work (
     title                 TEXT           NOT NULL,
     statement             TEXT           NOT NULL,   -- постановка + шаблон с {{...}}
     how_to_check          TEXT           NOT NULL,   -- как проверять
-    due_at                TIMESTAMPTZ    NOT NULL,   -- срок сдачи (обязателен)
+    due_at                DATE           NOT NULL,   -- срок сдачи (обязателен; считается до 23:59:59 этого дня)
     email_subject_keyword TEXT           NOT NULL,   -- ключевое слово темы письма
     description           TEXT,
     created_at            TIMESTAMPTZ    NOT NULL DEFAULT now()

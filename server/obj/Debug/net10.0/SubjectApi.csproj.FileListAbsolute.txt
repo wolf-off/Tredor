@@ -36,3 +36,4 @@ C:\repos\Tredor\Src\server\obj\Debug\net10.0\refint\SubjectApi.dll
 C:\repos\Tredor\Src\server\obj\Debug\net10.0\SubjectApi.pdb
 C:\repos\Tredor\Src\server\obj\Debug\net10.0\SubjectApi.genruntimeconfig.cache
 C:\repos\Tredor\Src\server\obj\Debug\net10.0\ref\SubjectApi.dll
+C:\repos\Tredor\Src\server\obj\Debug\net10.0\SubjectApi.sourcelink.json

@@ -1,0 +1,38 @@
+<div class="page page-narrow">
+  <div class="page-header">
+    <h1>{{ isEdit ? 'Edit parameter' : 'New parameter' }}</h1>
+    <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId]">Back</a>
+  </div>
+
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <p>Loading…</p>
+  } @else {
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        Name
+        <input type="text" formControlName="name" />
+      </label>
+      @if (form.controls.name.invalid && form.controls.name.touched) {
+        <div class="field-error">Start with a letter/underscore; only letters, digits, underscores.</div>
+      }
+
+      <label>
+        Description
+        <textarea formControlName="description" rows="3"></textarea>
+      </label>
+
+      <label>
+        Sort order
+        <input type="number" formControlName="sortOrder" />
+      </label>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Save</button>
+      </div>
+    </form>
+  }
+</div>

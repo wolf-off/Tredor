@@ -25,6 +25,23 @@ body {
   font-size: 1.1rem;
 }
 
+.toolbar .nav {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.toolbar .nav a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.toolbar .nav a:hover,
+.toolbar .nav a.active {
+  color: #fff;
+}
+
 main {
   padding: 1.5rem;
 }
@@ -157,7 +174,8 @@ h1 {
 }
 
 .form input,
-.form textarea {
+.form textarea,
+.form select {
   padding: 0.5rem 0.75rem;
   border: 1px solid #cbd2d9;
   border-radius: 6px;
@@ -172,4 +190,47 @@ h1 {
 .form-actions {
   display: flex;
   justify-content: flex-end;
+}
+
+.subject-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.subject-card h1 {
+  margin: 0 0 0.5rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #e0e7ff;
+  color: #3730a3;
+  font-size: 0.8rem;
+  margin-left: 0.5rem;
+}
+
+.muted {
+  color: #64748b;
+  margin: 0.5rem 0 0;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.form .checkbox-label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+}
+
+.section-header {
+  margin-top: 2rem;
 }

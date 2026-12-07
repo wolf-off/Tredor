@@ -1,0 +1,48 @@
+<div class="page page-narrow">
+  <div class="page-header">
+    <h1>{{ isEdit ? 'Edit student' : 'Add student' }}</h1>
+    <a class="btn" [routerLink]="['/subjects', subjectId, 'students']">Back</a>
+  </div>
+
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <p>Loading…</p>
+  } @else {
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        Full name
+        <input type="text" formControlName="fullName" />
+      </label>
+      @if (form.controls.fullName.invalid && form.controls.fullName.touched) {
+        <div class="field-error">Full name is required.</div>
+      }
+
+      <label>
+        Email
+        <input type="email" formControlName="email" />
+      </label>
+      @if (form.controls.email.invalid && form.controls.email.touched) {
+        <div class="field-error">Enter a valid email.</div>
+      }
+
+      <label>
+        External ID
+        <input type="text" formControlName="externalId" />
+      </label>
+
+      @if (!isEdit) {
+        <label>
+          Enrolled date
+          <input type="date" formControlName="enrolledAt" />
+        </label>
+      }
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Save</button>
+      </div>
+    </form>
+  }
+</div>

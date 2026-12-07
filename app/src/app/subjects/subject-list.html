@@ -31,6 +31,7 @@
             <td>{{ item.description ?? '—' }}</td>
             <td>{{ item.createdAt | date: 'medium' }}</td>
             <td class="actions">
+              <a class="btn" [routerLink]="['/subjects', item.id]">View</a>
               <a class="btn" [routerLink]="['/subjects', item.id, 'edit']">Edit</a>
               <button class="btn btn-danger" (click)="remove(item)">Delete</button>
             </td>

@@ -1,0 +1,62 @@
+<div class="page">
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+
+  <div class="page-header">
+    <a class="btn" routerLink="/subjects">Back</a>
+    <a class="btn btn-primary" [routerLink]="['/subjects', subjectId, 'students']">Students</a>
+  </div>
+
+  @if (subject) {
+    <div class="subject-card">
+      <h1>
+        {{ subject.name }}
+        @if (subject.code) {
+          <span class="badge">{{ subject.code }}</span>
+        }
+      </h1>
+      @if (subject.description) {
+        <p class="muted">{{ subject.description }}</p>
+      }
+    </div>
+  }
+
+  <div class="page-header">
+    <h2>Works</h2>
+    <a class="btn btn-primary" [routerLink]="['/subjects', subjectId, 'works', 'new']">New work</a>
+  </div>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Type</th>
+        <th>Title</th>
+        <th>Keyword</th>
+        <th>Due</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (w of works; track w.id) {
+        <tr>
+          <td>{{ w.id }}</td>
+          <td>{{ w.type }}</td>
+          <td>{{ w.title }}</td>
+          <td>{{ w.emailSubjectKeyword }}</td>
+          <td>{{ w.dueAt }}</td>
+          <td class="actions">
+            <a class="btn" [routerLink]="['/subjects', subjectId, 'works', w.id]">View</a>
+            <a class="btn" [routerLink]="['/subjects', subjectId, 'works', w.id, 'edit']">Edit</a>
+            <button class="btn btn-danger" (click)="removeWork(w)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6" class="empty">No works yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

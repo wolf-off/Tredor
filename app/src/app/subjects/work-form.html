@@ -1,0 +1,73 @@
+<div class="page page-narrow">
+  <div class="page-header">
+    <h1>{{ isEdit ? 'Edit work' : 'New work' }}</h1>
+    <a class="btn" [routerLink]="['/subjects', subjectId]">Back</a>
+  </div>
+
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <p>Loading…</p>
+  } @else {
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        Type
+        <select formControlName="type">
+          <option value="homework">homework</option>
+          <option value="lab">lab</option>
+        </select>
+      </label>
+
+      <label>
+        Title
+        <input type="text" formControlName="title" />
+      </label>
+      @if (form.controls.title.invalid && form.controls.title.touched) {
+        <div class="field-error">Title is required.</div>
+      }
+
+      <label>
+        Statement
+        <textarea formControlName="statement" rows="4"></textarea>
+      </label>
+      @if (form.controls.statement.invalid && form.controls.statement.touched) {
+        <div class="field-error">Statement is required.</div>
+      }
+
+      <label>
+        How to check
+        <textarea formControlName="howToCheck" rows="3"></textarea>
+      </label>
+      @if (form.controls.howToCheck.invalid && form.controls.howToCheck.touched) {
+        <div class="field-error">How to check is required.</div>
+      }
+
+      <label>
+        Due at
+        <input type="date" formControlName="dueAt" />
+      </label>
+      @if (form.controls.dueAt.invalid && form.controls.dueAt.touched) {
+        <div class="field-error">Due date is required.</div>
+      }
+
+      <label>
+        Email subject keyword
+        <input type="text" formControlName="emailSubjectKeyword" />
+      </label>
+      @if (form.controls.emailSubjectKeyword.invalid && form.controls.emailSubjectKeyword.touched) {
+        <div class="field-error">Keyword is required.</div>
+      }
+
+      <label>
+        Description
+        <textarea formControlName="description" rows="3"></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Save</button>
+      </div>
+    </form>
+  }
+</div>

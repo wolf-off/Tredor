@@ -1,0 +1,102 @@
+<div class="page">
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+
+  <div class="page-header">
+    <a class="btn" [routerLink]="['/subjects', subjectId]">Back</a>
+    <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId, 'edit']">Edit work</a>
+  </div>
+
+  @if (work) {
+    <div class="subject-card">
+      <h1>
+        {{ work.title }}
+        <span class="badge">{{ work.type }}</span>
+      </h1>
+      <p class="muted">Due: {{ work.dueAt }}</p>
+      <p><strong>Email keyword:</strong> {{ work.emailSubjectKeyword }}</p>
+      @if (work.statement) {
+        <p><strong>Statement:</strong> {{ work.statement }}</p>
+      }
+      @if (work.howToCheck) {
+        <p><strong>How to check:</strong> {{ work.howToCheck }}</p>
+      }
+      @if (work.description) {
+        <p class="muted">{{ work.description }}</p>
+      }
+    </div>
+  }
+
+  <div class="page-header">
+    <h2>Parameters</h2>
+    <a class="btn btn-primary" [routerLink]="['/subjects', subjectId, 'works', workId, 'key-fields', 'new']">New parameter</a>
+  </div>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Sort</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (f of keyFields; track f.id) {
+        <tr>
+          <td>{{ f.id }}</td>
+          <td>{{ f.name }}</td>
+          <td>{{ f.description ?? '—' }}</td>
+          <td>{{ f.sortOrder }}</td>
+          <td class="actions">
+            <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId, 'key-fields', f.id, 'edit']">Edit</a>
+            <button class="btn btn-danger" (click)="removeKeyField(f)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="empty">No parameters yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="page-header section-header">
+    <h2>Artifacts</h2>
+    <a class="btn btn-primary" [routerLink]="['/subjects', subjectId, 'works', workId, 'blocks', 'new']">New artifact</a>
+  </div>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Language</th>
+        <th>Required</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (b of blocks; track b.id) {
+        <tr>
+          <td>{{ b.id }}</td>
+          <td>{{ b.name }}</td>
+          <td>{{ b.blockType }}</td>
+          <td>{{ b.language ?? '—' }}</td>
+          <td>{{ b.isRequired ? 'yes' : 'no' }}</td>
+          <td class="actions">
+            <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId, 'blocks', b.id, 'edit']">Edit</a>
+            <button class="btn btn-danger" (click)="removeBlock(b)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6" class="empty">No artifacts yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
