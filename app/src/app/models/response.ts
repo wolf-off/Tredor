@@ -1,0 +1,53 @@
+export interface PendingResponse {
+  id: number;
+  subjectId: number;
+  subjectName: string;
+  studentName: string;
+  preview: string;
+  errorStatus: string;
+  receivedAt: string;
+}
+
+export interface PendingSubjectGroup {
+  subjectId: number;
+  subjectName: string;
+  responses: PendingResponse[];
+}
+
+export interface ArtifactDto {
+  id: number;
+  requiredBlockName: string;
+  type: 'text' | 'chart' | 'code';
+  source?: string | null;
+  textContent?: string | null;
+  attachmentName?: string | null;
+  zipName?: string | null;
+  zipInnerPath?: string | null;
+  repoUrl?: string | null;
+  repoFilePath?: string | null;
+  commitRef?: string | null;
+  language?: string | null;
+  parseStatus: string;
+  parseError?: string | null;
+}
+
+export interface ResponseDetail {
+  id: number;
+  studentName: string;
+  studentEmail: string;
+  emailSubject: string;
+  receivedAt: string;
+  remarks?: string | null;
+  notes?: string | null;
+  errorStatus: string;
+  parseError?: string | null;
+  formationError?: string | null;
+  sendingError?: string | null;
+  sendStatus: string;
+  artifacts: ArtifactDto[];
+}
+
+export interface ReplyUpsert {
+  remarks: string;
+  notes?: string | null;
+}

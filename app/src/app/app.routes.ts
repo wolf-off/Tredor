@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { Dashboard } from './dashboard/dashboard';
+import { ResponseDetailComponent } from './dashboard/response-detail';
 import { SubjectList } from './subjects/subject-list';
 import { SubjectForm } from './subjects/subject-form';
 import { SubjectDetail } from './subjects/subject-detail';
@@ -10,7 +12,8 @@ import { KeyFieldForm } from './subjects/key-field-form';
 import { BlockForm } from './subjects/block-form';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'subjects', pathMatch: 'full' },
+  { path: '', component: Dashboard },
+  { path: 'responses/:id', component: ResponseDetailComponent },
   { path: 'subjects', component: SubjectList },
   { path: 'subjects/new', component: SubjectForm },
   { path: 'subjects/:id', component: SubjectDetail },

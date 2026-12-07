@@ -1,0 +1,78 @@
+<div class="page page-narrow">
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+
+  <div class="page-header">
+    <a class="btn" routerLink="/">Back</a>
+  </div>
+
+  @if (loading) {
+    <p>Loading…</p>
+  } @else if (response) {
+    <div class="subject-card">
+      <h1>{{ response.studentName }}</h1>
+      <p class="muted">{{ response.studentEmail }} · {{ response.receivedAt | date: 'medium' }}</p>
+      <p><strong>Subject:</strong> {{ response.emailSubject }}</p>
+      <span class="badge">{{ response.errorStatus }}</span>
+      @if (response.parseError) {
+        <p class="error-text">Parse error: {{ response.parseError }}</p>
+      }
+      @if (response.formationError) {
+        <p class="error-text">Formation error: {{ response.formationError }}</p>
+      }
+      @if (response.sendingError) {
+        <p class="error-text">Send error: {{ response.sendingError }}</p>
+      }
+    </div>
+
+    <h2>Artifacts</h2>
+    @for (a of response.artifacts; track a.id) {
+      <div class="artifact-card">
+        <div class="artifact-header">
+          <span class="badge">{{ a.type }}</span>
+          <strong>{{ a.requiredBlockName }}</strong>
+          @if (a.language) {
+            <span class="muted">{{ a.language }}</span>
+          }
+        </div>
+        @if (a.type === 'text' && a.textContent) {
+          <pre class="artifact-text">{{ a.textContent }}</pre>
+        }
+        @if (a.type === 'chart' && a.attachmentName) {
+          <p>Attachment: {{ a.attachmentName }}</p>
+        }
+        @if (a.type === 'code') {
+          @if (a.source === 'zip') {
+            <p>Zip: {{ a.zipName }} / {{ a.zipInnerPath }}</p>
+          }
+          @if (a.source === 'git') {
+            <p>Repo: {{ a.repoUrl }} / {{ a.repoFilePath }}</p>
+          }
+        }
+      </div>
+    } @empty {
+      <p class="empty">No artifacts.</p>
+    }
+
+    <h2 class="section-header">Reply</h2>
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        Reply to student
+        <textarea formControlName="remarks" rows="5"></textarea>
+      </label>
+      @if (form.controls.remarks.invalid && form.controls.remarks.touched) {
+        <div class="field-error">Reply is required.</div>
+      }
+
+      <label>
+        Private notes
+        <textarea formControlName="notes" rows="3"></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="form.invalid || saving">Send reply</button>
+      </div>
+    </form>
+  }
+</div>

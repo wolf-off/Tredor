@@ -11,6 +11,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Work> Works => Set<Work>();
     public DbSet<WorkKeyField> WorkKeyFields => Set<WorkKeyField>();
     public DbSet<RequiredBlock> RequiredBlocks => Set<RequiredBlock>();
+    public DbSet<Response> Responses => Set<Response>();
+    public DbSet<ResponseArtifact> ResponseArtifacts => Set<ResponseArtifact>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -172,6 +174,105 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasOne(x => x.Work)
                 .WithMany()
                 .HasForeignKey(x => x.WorkId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Response>(entity =>
+        {
+            entity.ToTable("response");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id)
+                .HasColumnName("id")
+                .ValueGeneratedOnAdd();
+            entity.Property(x => x.WorkId)
+                .HasColumnName("work_id");
+            entity.Property(x => x.StudentId)
+                .HasColumnName("student_id");
+            entity.Property(x => x.OriginalEmailRef)
+                .HasColumnName("original_email_ref");
+            entity.Property(x => x.EmailSubject)
+                .HasColumnName("email_subject");
+            entity.Property(x => x.NormalizedSubject)
+                .HasColumnName("normalized_subject");
+            entity.Property(x => x.MatchedKeyword)
+                .HasColumnName("matched_keyword");
+            entity.Property(x => x.ReceivedAt)
+                .HasColumnName("received_at");
+            entity.Property(x => x.Remarks)
+                .HasColumnName("remarks");
+            entity.Property(x => x.Notes)
+                .HasColumnName("notes");
+            entity.Property(x => x.ParseStatus)
+                .HasColumnName("parse_status")
+                .HasColumnType("parse_status_enum");
+            entity.Property(x => x.ParseError)
+                .HasColumnName("parse_error");
+            entity.Property(x => x.FormationError)
+                .HasColumnName("formation_error");
+            entity.Property(x => x.SendingError)
+                .HasColumnName("sending_error");
+            entity.Property(x => x.SendStatus)
+                .HasColumnName("send_status")
+                .HasColumnType("send_status_enum");
+            entity.Property(x => x.SentAt)
+                .HasColumnName("sent_at");
+
+            entity.HasOne(x => x.Work)
+                .WithMany()
+                .HasForeignKey(x => x.WorkId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(x => x.Student)
+                .WithMany()
+                .HasForeignKey(x => x.StudentId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ResponseArtifact>(entity =>
+        {
+            entity.ToTable("response_artifact");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id)
+                .HasColumnName("id")
+                .ValueGeneratedOnAdd();
+            entity.Property(x => x.ResponseId)
+                .HasColumnName("response_id");
+            entity.Property(x => x.RequiredBlockId)
+                .HasColumnName("required_block_id");
+            entity.Property(x => x.Type)
+                .HasColumnName("type")
+                .HasColumnType("block_type_enum");
+            entity.Property(x => x.Source)
+                .HasColumnName("source")
+                .HasColumnType("artifact_source_enum");
+            entity.Property(x => x.TextContent)
+                .HasColumnName("text_content");
+            entity.Property(x => x.AttachmentName)
+                .HasColumnName("attachment_name");
+            entity.Property(x => x.ZipName)
+                .HasColumnName("zip_name");
+            entity.Property(x => x.ZipInnerPath)
+                .HasColumnName("zip_inner_path");
+            entity.Property(x => x.RepoUrl)
+                .HasColumnName("repo_url");
+            entity.Property(x => x.RepoFilePath)
+                .HasColumnName("repo_file_path");
+            entity.Property(x => x.CommitRef)
+                .HasColumnName("commit_ref");
+            entity.Property(x => x.Language)
+                .HasColumnName("language");
+            entity.Property(x => x.ParseStatus)
+                .HasColumnName("parse_status")
+                .HasColumnType("parse_status_enum");
+            entity.Property(x => x.ParseError)
+                .HasColumnName("parse_error");
+
+            entity.HasOne(x => x.Response)
+                .WithMany(r => r.Artifacts)
+                .HasForeignKey(x => x.ResponseId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(x => x.RequiredBlock)
+                .WithMany()
+                .HasForeignKey(x => x.RequiredBlockId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

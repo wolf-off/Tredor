@@ -1,0 +1,58 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace SubjectApi.Models;
+
+public record PendingResponseDto(
+    long Id,
+    long SubjectId,
+    string SubjectName,
+    string StudentName,
+    string Preview,
+    string ErrorStatus,
+    DateTimeOffset ReceivedAt);
+
+public record PendingSubjectGroupDto(
+    long SubjectId,
+    string SubjectName,
+    List<PendingResponseDto> Responses);
+
+public record ArtifactDto(
+    long Id,
+    string RequiredBlockName,
+    BlockType Type,
+    ArtifactSource? Source,
+    string? TextContent,
+    string? AttachmentName,
+    string? ZipName,
+    string? ZipInnerPath,
+    string? RepoUrl,
+    string? RepoFilePath,
+    string? CommitRef,
+    string? Language,
+    ParseStatus ParseStatus,
+    string? ParseError);
+
+public record ResponseDetailDto(
+    long Id,
+    string StudentName,
+    string StudentEmail,
+    string EmailSubject,
+    DateTimeOffset ReceivedAt,
+    string? Remarks,
+    string? Notes,
+    string ErrorStatus,
+    string? ParseError,
+    string? FormationError,
+    string? SendingError,
+    SendStatus SendStatus,
+    List<ArtifactDto> Artifacts);
+
+public class ReplyDto
+{
+    [Required(AllowEmptyStrings = false)]
+    [StringLength(10000)]
+    public string Remarks { get; set; } = default!;
+
+    [StringLength(10000)]
+    public string? Notes { get; set; }
+}

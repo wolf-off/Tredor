@@ -1,5 +1,8 @@
 <header class="toolbar">
-  <a class="brand" routerLink="/subjects">Subjects</a>
+  <a class="brand" routerLink="/">Dashboard</a>
+  <nav class="nav">
+    <a routerLink="/subjects" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Subjects</a>
+  </nav>
 </header>
 
 <main>

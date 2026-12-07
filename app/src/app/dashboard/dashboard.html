@@ -1,0 +1,40 @@
+<div class="page">
+  <div class="page-header">
+    <h1>Dashboard</h1>
+    <a class="btn btn-primary" routerLink="/subjects">Subjects</a>
+  </div>
+
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <p>Loading…</p>
+  } @else {
+    @for (group of groups; track group.subjectId) {
+      <h2 class="group-title">{{ group.subjectName }}</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>From</th>
+            <th>Message</th>
+            <th>Status</th>
+            <th>Received</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of group.responses; track r.id) {
+            <tr class="clickable" [routerLink]="['/responses', r.id]">
+              <td>{{ r.studentName }}</td>
+              <td>{{ r.preview }}</td>
+              <td><span class="status">{{ r.errorStatus }}</span></td>
+              <td>{{ r.receivedAt | date: 'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @empty {
+      <p class="empty">No pending responses.</p>
+    }
+  }
+</div>

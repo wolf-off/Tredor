@@ -234,3 +234,48 @@ h2 {
 .section-header {
   margin-top: 2rem;
 }
+
+.group-title {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.15rem;
+  color: #334155;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover {
+  background: #f8fafc;
+}
+
+.status {
+  font-size: 0.8rem;
+  color: #b45309;
+}
+
+.artifact-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.artifact-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.artifact-text {
+  white-space: pre-wrap;
+  margin: 0;
+  font: inherit;
+  color: #1f2933;
+}
+
+.error-text {
+  color: #b91c1c;
+}

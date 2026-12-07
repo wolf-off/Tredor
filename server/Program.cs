@@ -18,6 +18,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     {
         npgsql.MapEnum<WorkType>("work_type_enum", "public");
         npgsql.MapEnum<BlockType>("block_type_enum", "public");
+        npgsql.MapEnum<ParseStatus>("parse_status_enum", "public");
+        npgsql.MapEnum<SendStatus>("send_status_enum", "public");
+        npgsql.MapEnum<ArtifactSource>("artifact_source_enum", "public");
     }));
 
 var corsOrigins = builder.Configuration["Cors:AllowedOrigins"] ?? "http://localhost:4200";
@@ -144,6 +147,83 @@ using (var scope = app.Services.CreateScope())
         CREATE INDEX IF NOT EXISTS idx_work_subject       ON work(subject_id);
         CREATE INDEX IF NOT EXISTS idx_work_due_at        ON work(due_at);
         CREATE INDEX IF NOT EXISTS idx_work_email_keyword ON work(email_subject_keyword);
+
+        DO $$
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'parse_status_enum') THEN
+                CREATE TYPE parse_status_enum AS ENUM ('pending', 'parsing', 'parsed', 'failed');
+            END IF;
+        END
+        $$;
+
+        DO $$
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'send_status_enum') THEN
+                CREATE TYPE send_status_enum AS ENUM ('not_sent', 'sent', 'failed');
+            END IF;
+        END
+        $$;
+
+        DO $$
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'artifact_source_enum') THEN
+                CREATE TYPE artifact_source_enum AS ENUM ('zip', 'git');
+            END IF;
+        END
+        $$;
+
+        CREATE TABLE IF NOT EXISTS response (
+            id                 BIGSERIAL         PRIMARY KEY,
+            work_id            BIGINT            NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+            student_id         BIGINT            NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+            original_email_ref TEXT              NOT NULL,
+            email_subject      TEXT              NOT NULL,
+            normalized_subject TEXT              NOT NULL,
+            matched_keyword    TEXT              NOT NULL,
+            received_at        TIMESTAMPTZ       NOT NULL DEFAULT now(),
+            remarks            TEXT,
+            notes              TEXT,
+            parse_status       parse_status_enum NOT NULL DEFAULT 'pending',
+            parse_error        TEXT,
+            formation_error    TEXT,
+            sending_error      TEXT,
+            send_status        send_status_enum  NOT NULL DEFAULT 'not_sent',
+            sent_at            TIMESTAMPTZ,
+            CONSTRAINT uq_response_email UNIQUE (work_id, student_id, original_email_ref),
+            CONSTRAINT chk_response_parse_error CHECK ((parse_status = 'failed') = (parse_error IS NOT NULL)),
+            CONSTRAINT chk_response_sending_error CHECK ((send_status = 'failed') = (sending_error IS NOT NULL)),
+            CONSTRAINT chk_response_sent_consistency CHECK (
+                send_status <> 'sent'
+                OR (formation_error IS NULL AND sent_at IS NOT NULL)
+            )
+        );
+
+        CREATE TABLE IF NOT EXISTS response_artifact (
+            id                BIGSERIAL            PRIMARY KEY,
+            response_id       BIGINT               NOT NULL REFERENCES response(id) ON DELETE CASCADE,
+            required_block_id BIGINT               NOT NULL REFERENCES required_block(id) ON DELETE CASCADE,
+            type              block_type_enum      NOT NULL,
+            source            artifact_source_enum,
+            text_content      TEXT,
+            attachment_name   TEXT,
+            zip_name          TEXT,
+            zip_inner_path    TEXT,
+            repo_url          TEXT,
+            repo_file_path    TEXT,
+            commit_ref        TEXT,
+            language          TEXT,
+            parse_status      parse_status_enum    NOT NULL DEFAULT 'pending',
+            parse_error       TEXT,
+            CONSTRAINT chk_artifact_shape CHECK (
+                (type = 'text'  AND text_content    IS NOT NULL AND source IS NULL) OR
+                (type = 'chart' AND attachment_name IS NOT NULL AND source IS NULL) OR
+                (type = 'code'  AND language        IS NOT NULL AND source IS NOT NULL AND (
+                    (source = 'zip' AND zip_name IS NOT NULL AND zip_inner_path IS NOT NULL) OR
+                    (source = 'git' AND repo_url IS NOT NULL AND repo_file_path IS NOT NULL)
+                ))
+            ),
+            CONSTRAINT chk_artifact_parse_error CHECK ((parse_status = 'failed') = (parse_error IS NOT NULL))
+        );
         """);
 }
 
