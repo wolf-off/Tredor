@@ -1,7 +1,7 @@
 <div class="page">
   <div class="page-header">
-    <h1>Subjects</h1>
-    <a class="btn btn-primary" routerLink="/subjects/new">New subject</a>
+    <h1>Предметы</h1>
+    <a class="btn btn-primary" routerLink="/subjects/new">Новый предмет</a>
   </div>
 
   @if (error) {
@@ -9,16 +9,16 @@
   }
 
   @if (loading) {
-    <p>Loading…</p>
+    <p>Загрузка…</p>
   } @else {
     <table class="table">
       <thead>
         <tr>
           <th>ID</th>
-          <th>Name</th>
-          <th>Code</th>
-          <th>Description</th>
-          <th>Created</th>
+          <th>Название</th>
+          <th>Код</th>
+          <th>Описание</th>
+          <th>Создано</th>
           <th></th>
         </tr>
       </thead>
@@ -31,14 +31,14 @@
             <td>{{ item.description ?? '—' }}</td>
             <td>{{ item.createdAt | date: 'medium' }}</td>
             <td class="actions">
-              <a class="btn" [routerLink]="['/subjects', item.id]">View</a>
-              <a class="btn" [routerLink]="['/subjects', item.id, 'edit']">Edit</a>
-              <button class="btn btn-danger" (click)="remove(item)">Delete</button>
+              <a class="btn" [routerLink]="['/subjects', item.id]">Открыть</a>
+              <a class="btn" [routerLink]="['/subjects', item.id, 'edit']">Редактировать</a>
+              <button class="btn btn-danger" (click)="remove(item)">Удалить</button>
             </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="6" class="empty">No subjects yet.</td>
+            <td colspan="6" class="empty">Нет предметов.</td>
           </tr>
         }
       </tbody>

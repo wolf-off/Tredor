@@ -29,7 +29,7 @@ export class SubjectDetail implements OnInit {
         this.subject = s;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to load subject';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось загрузить предмет';
       }
     });
 
@@ -42,7 +42,7 @@ export class SubjectDetail implements OnInit {
         this.works = items;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to load works';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось загрузить задания';
       }
     });
   }
@@ -55,7 +55,7 @@ export class SubjectDetail implements OnInit {
     this.workService.delete(item.id).subscribe({
       next: () => this.loadWorks(),
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to delete work';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось удалить задание';
       }
     });
   }

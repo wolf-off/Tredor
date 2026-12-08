@@ -59,7 +59,7 @@ export class WorkForm implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to load work';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось загрузить задание';
         this.loading = false;
       }
     });
@@ -88,7 +88,7 @@ export class WorkForm implements OnInit {
     request.subscribe({
       next: () => this.router.navigate(['/subjects', this.subjectId]),
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to save work';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось сохранить задание';
       }
     });
   }

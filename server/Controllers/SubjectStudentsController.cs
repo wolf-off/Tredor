@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SubjectApi.Data;
 using SubjectApi.Models;
+using SubjectApi.Util;
 
 namespace SubjectApi.Controllers;
 
@@ -45,7 +46,7 @@ public class SubjectStudentsController(AppDbContext db) : ControllerBase
 
         if (await db.Enrollments.AnyAsync(e => e.SubjectId == subjectId && e.StudentId == student.Id))
         {
-            return Conflict(new { message = $"Student '{DisplayName(student)}' is already enrolled in this subject." });
+            return Conflict(new { message = $"Ученик '{DisplayName(student)}' уже зачислен на этот предмет." });
         }
 
         var enrollment = new Enrollment
@@ -77,20 +78,83 @@ public class SubjectStudentsController(AppDbContext db) : ControllerBase
             return NotFound();
         }
 
-        var rows = ParseTsv(dto.Text);
+        var rows = ImportUtil.ParseRows(dto.Text);
+        if (rows.Count == 0)
+        {
+            return Ok(new ImportResultDto(0, new List<string> { "Нет данных для импорта." }));
+        }
+
+        var knownFields = new HashSet<string> { "full_name", "email", "external_id" };
+        var hasHeader = rows.Count >= 2 && rows[0].All(t => knownFields.Contains(t.ToLowerInvariant()));
+
+        string[] fieldByColumn;
+        var dataStart = 0;
+
+        if (hasHeader)
+        {
+            fieldByColumn = rows[0].Select(t => t.ToLowerInvariant()).ToArray();
+            dataStart = 1;
+        }
+        else
+        {
+            var classified = ImportUtil.ClassifyColumns(rows);
+            fieldByColumn = new string[classified.Length];
+            var externalAssigned = false;
+
+            for (var c = 0; c < classified.Length; c++)
+            {
+                if (classified[c] == "email")
+                {
+                    fieldByColumn[c] = "email";
+                }
+                else if (classified[c] == "full_name")
+                {
+                    fieldByColumn[c] = "full_name";
+                }
+                else if (!externalAssigned)
+                {
+                    fieldByColumn[c] = "external_id";
+                    externalAssigned = true;
+                }
+                else
+                {
+                    fieldByColumn[c] = string.Empty;
+                }
+            }
+        }
+
         var imported = 0;
         var errors = new List<string>();
 
-        foreach (var row in rows)
+        for (var i = dataStart; i < rows.Count; i++)
         {
-            var student = await GetOrCreateStudentAsync(
-                Get(row, "full_name"),
-                Get(row, "email"),
-                Get(row, "external_id"));
+            var row = rows[i];
+            string? fullName = null;
+            string? email = null;
+            string? externalId = null;
+
+            for (var c = 0; c < fieldByColumn.Length && c < row.Length; c++)
+            {
+                var value = row[c];
+                switch (fieldByColumn[c])
+                {
+                    case "full_name":
+                        fullName = string.IsNullOrWhiteSpace(value) ? null : value;
+                        break;
+                    case "email":
+                        email = string.IsNullOrWhiteSpace(value) ? null : value;
+                        break;
+                    case "external_id":
+                        externalId = string.IsNullOrWhiteSpace(value) ? null : value;
+                        break;
+                }
+            }
+
+            var student = await GetOrCreateStudentAsync(fullName, email, externalId);
 
             if (await db.Enrollments.AnyAsync(e => e.SubjectId == subjectId && e.StudentId == student.Id))
             {
-                errors.Add($"'{DisplayName(student)}' already enrolled");
+                errors.Add($"'{DisplayName(student)}' уже зачислен");
                 continue;
             }
 
@@ -151,50 +215,4 @@ public class SubjectStudentsController(AppDbContext db) : ControllerBase
 
     private static string DisplayName(Student s) =>
         s.FullName ?? s.Email ?? $"#{s.Id}";
-
-    private static string? Get(Dictionary<string, string> row, string key) =>
-        row.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value)
-            ? value.Trim()
-            : null;
-
-    private static List<Dictionary<string, string>> ParseTsv(string text)
-    {
-        var lines = text.Replace("\r\n", "\n").Split('\n');
-
-        var headerIndex = -1;
-        for (var i = 0; i < lines.Length; i++)
-        {
-            if (!string.IsNullOrWhiteSpace(lines[i]))
-            {
-                headerIndex = i;
-                break;
-            }
-        }
-
-        if (headerIndex < 0)
-        {
-            return new List<Dictionary<string, string>>();
-        }
-
-        var headers = lines[headerIndex].Split('\t').Select(h => h.Trim().ToLowerInvariant()).ToArray();
-        var result = new List<Dictionary<string, string>>();
-
-        for (var i = headerIndex + 1; i < lines.Length; i++)
-        {
-            if (string.IsNullOrWhiteSpace(lines[i]))
-            {
-                continue;
-            }
-
-            var values = lines[i].Split('\t');
-            var row = new Dictionary<string, string>();
-            for (var j = 0; j < headers.Length && j < values.Length; j++)
-            {
-                row[headers[j]] = values[j];
-            }
-            result.Add(row);
-        }
-
-        return result;
-    }
 }

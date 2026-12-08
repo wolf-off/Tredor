@@ -59,7 +59,7 @@ export class BlockForm implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to load artifact';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось загрузить артефакт';
         this.loading = false;
       }
     });
@@ -74,7 +74,7 @@ export class BlockForm implements OnInit {
     const blockType = value.blockType ?? 'text';
 
     if (blockType === 'code' && !(value.language ?? '').trim()) {
-      this.error = 'Language is required for code artifacts.';
+      this.error = 'Для артефакта типа code укажите язык.';
       return;
     }
 
@@ -94,7 +94,7 @@ export class BlockForm implements OnInit {
     request.subscribe({
       next: () => this.router.navigate(['/subjects', this.subjectId, 'works', this.workId]),
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to save artifact';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось сохранить артефакт';
       }
     });
   }

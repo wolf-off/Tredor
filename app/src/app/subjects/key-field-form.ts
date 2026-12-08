@@ -26,8 +26,7 @@ export class KeyFieldForm implements OnInit {
 
   form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^[a-zA-Z_][a-zA-Z0-9_]*$/)] }),
-    description: new FormControl(''),
-    sortOrder: new FormControl<number>(0, { nonNullable: true })
+    description: new FormControl('')
   });
 
   ngOnInit(): void {
@@ -47,13 +46,12 @@ export class KeyFieldForm implements OnInit {
       next: (f) => {
         this.form.patchValue({
           name: f.name,
-          description: f.description ?? '',
-          sortOrder: f.sortOrder
+          description: f.description ?? ''
         });
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to load parameter';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось загрузить параметр';
         this.loading = false;
       }
     });
@@ -67,8 +65,7 @@ export class KeyFieldForm implements OnInit {
     const value = this.form.value;
     const payload: WorkKeyFieldUpsert = {
       name: (value.name ?? '').trim(),
-      description: value.description?.trim() || null,
-      sortOrder: value.sortOrder ?? 0
+      description: value.description?.trim() || null
     };
 
     const request: Observable<WorkKeyFieldItem | void> = this.keyFieldId === null
@@ -78,7 +75,7 @@ export class KeyFieldForm implements OnInit {
     request.subscribe({
       next: () => this.router.navigate(['/subjects', this.subjectId, 'works', this.workId]),
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to save parameter';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось сохранить параметр';
       }
     });
   }

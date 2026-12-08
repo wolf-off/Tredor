@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { WorkKeyFieldItem, WorkKeyFieldUpsert } from '../models/work-key-field';
+import { WorkKeyFieldItem, WorkKeyFieldListItem, WorkKeyFieldUpsert } from '../models/work-key-field';
 
 const BASE = 'http://localhost:5180/api';
 
@@ -9,8 +9,8 @@ const BASE = 'http://localhost:5180/api';
 export class WorkKeyFieldService {
   private readonly http = inject(HttpClient);
 
-  getByWork(workId: number): Observable<WorkKeyFieldItem[]> {
-    return this.http.get<WorkKeyFieldItem[]>(`${BASE}/works/${workId}/key-fields`);
+  getByWork(workId: number): Observable<WorkKeyFieldListItem[]> {
+    return this.http.get<WorkKeyFieldListItem[]>(`${BASE}/works/${workId}/key-fields`);
   }
 
   getById(id: number): Observable<WorkKeyFieldItem> {

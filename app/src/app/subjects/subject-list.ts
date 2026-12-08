@@ -31,7 +31,7 @@ export class SubjectList implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.message ?? 'Failed to load subjects';
+        this.error = err?.message ?? 'Не удалось загрузить предметы';
         this.loading = false;
       }
     });
@@ -45,7 +45,7 @@ export class SubjectList implements OnInit {
     this.service.delete(item.id).subscribe({
       next: () => this.load(),
       error: (err) => {
-        this.error = err?.message ?? 'Failed to delete subject';
+        this.error = err?.message ?? 'Не удалось удалить предмет';
       }
     });
   }

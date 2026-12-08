@@ -40,7 +40,7 @@ export class KeyFieldValuesForm implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to load values';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось загрузить значения';
         this.loading = false;
       }
     });
@@ -66,7 +66,7 @@ export class KeyFieldValuesForm implements OnInit {
         this.router.navigate(['/subjects', this.subjectId, 'works', this.workId]);
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to save values';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось сохранить значения';
         this.saving = false;
       }
     });

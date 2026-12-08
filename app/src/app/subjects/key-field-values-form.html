@@ -4,15 +4,15 @@
   }
 
   <div class="page-header">
-    <h1>Values — {{ student?.fullName ?? student?.email ?? 'Student' }}</h1>
-    <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId]">Back</a>
+    <h1>Значения — {{ student?.fullName ?? student?.email ?? 'Ученик' }}</h1>
+    <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId]">Назад</a>
   </div>
 
   @if (loading) {
-    <p>Loading…</p>
+    <p>Загрузка…</p>
   } @else if (student) {
     @if (student.values.length === 0) {
-      <p class="empty">No parameters in this work.</p>
+      <p class="empty">В этом задании нет параметров.</p>
     } @else {
       <form class="form" [formGroup]="form" (ngSubmit)="submit()">
         @for (v of student.values; track v.keyFieldId) {
@@ -23,7 +23,7 @@
         }
 
         <div class="form-actions">
-          <button class="btn btn-primary" type="submit" [disabled]="saving">Save</button>
+          <button class="btn btn-primary" type="submit" [disabled]="saving">Сохранить</button>
         </div>
       </form>
     }

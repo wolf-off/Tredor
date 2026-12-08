@@ -36,7 +36,7 @@ export class ResponseDetailComponent implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to load response';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось загрузить ответ';
         this.loading = false;
       }
     });
@@ -60,7 +60,7 @@ export class ResponseDetailComponent implements OnInit {
         this.router.navigate(['/']);
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to send reply';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось отправить ответ';
         this.saving = false;
       }
     });

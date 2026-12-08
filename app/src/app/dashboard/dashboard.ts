@@ -31,7 +31,7 @@ export class Dashboard implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to load dashboard';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось загрузить сообщения';
         this.loading = false;
       }
     });

@@ -23,6 +23,7 @@ export class SubjectStudents implements OnInit {
   loading = true;
   error: string | null = null;
 
+  showImport = false;
   importText = '';
   importing = false;
   importResult: string | null = null;
@@ -35,7 +36,7 @@ export class SubjectStudents implements OnInit {
         this.subject = s;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to load subject';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось загрузить предмет';
       }
     });
 
@@ -52,7 +53,7 @@ export class SubjectStudents implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to load students';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось загрузить учеников';
         this.loading = false;
       }
     });
@@ -70,30 +71,31 @@ export class SubjectStudents implements OnInit {
     this.service.importStudents(this.subjectId, this.importText).subscribe({
       next: (result) => {
         this.importing = false;
-        this.importResult = `Imported ${result.imported} student(s)`;
+        this.importResult = `Импортировано учеников: ${result.imported}`;
         if (result.errors.length) {
-          this.importResult += `; skipped: ${result.errors.join(', ')}`;
+          this.importResult += `; пропущено: ${result.errors.join(', ')}`;
         }
         this.importText = '';
+        this.showImport = false;
         this.load();
       },
       error: (err) => {
         this.importing = false;
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to import students';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось импортировать учеников';
       }
     });
   }
 
   remove(item: SubjectStudent): void {
-    const name = item.fullName ?? item.email ?? 'student';
-    if (!confirm(`Remove "${name}" from this subject?`)) {
+    const name = item.fullName ?? item.email ?? 'ученик';
+    if (!confirm(`Отчислить "${name}" с этого предмета?`)) {
       return;
     }
 
     this.service.unenroll(this.subjectId, item.studentId).subscribe({
       next: () => this.load(),
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to remove student';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось отчислить ученика';
       }
     });
   }

@@ -48,7 +48,7 @@ export class SubjectForm implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.message ?? 'Failed to load subject';
+        this.error = err?.message ?? 'Не удалось загрузить предмет';
         this.loading = false;
       }
     });
@@ -73,7 +73,7 @@ export class SubjectForm implements OnInit {
     request.subscribe({
       next: () => this.router.navigate(['/subjects']),
       error: (err) => {
-        this.error = err?.message ?? 'Failed to save subject';
+        this.error = err?.message ?? 'Не удалось сохранить предмет';
       }
     });
   }

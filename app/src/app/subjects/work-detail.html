@@ -4,8 +4,8 @@
   }
 
   <div class="page-header">
-    <a class="btn" [routerLink]="['/subjects', subjectId]">Back</a>
-    <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId, 'edit']">Edit work</a>
+    <a class="btn" [routerLink]="['/subjects', subjectId]">Назад</a>
+    <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId, 'edit']">Редактировать задание</a>
   </div>
 
   @if (work) {
@@ -14,13 +14,15 @@
         {{ work.title }}
         <span class="badge">{{ work.type }}</span>
       </h1>
-      <p class="muted">Due: {{ work.dueAt }}</p>
-      <p><strong>Email keyword:</strong> {{ work.emailSubjectKeyword }}</p>
+      <p class="muted">Срок: {{ work.dueAt }}</p>
+      <p><strong>Ключевое слово письма:</strong> {{ work.emailSubjectKeyword }}</p>
       @if (work.statement) {
-        <p><strong>Statement:</strong> {{ work.statement }}</p>
+        <p><strong>Постановка:</strong></p>
+        <div class="scroll-box">{{ work.statement }}</div>
       }
       @if (work.howToCheck) {
-        <p><strong>How to check:</strong> {{ work.howToCheck }}</p>
+        <p><strong>Инструкции для проверки:</strong></p>
+        <div class="scroll-box">{{ work.howToCheck }}</div>
       }
       @if (work.description) {
         <p class="muted">{{ work.description }}</p>
@@ -29,17 +31,20 @@
   }
 
   <div class="page-header">
-    <h2>Parameters</h2>
-    <a class="btn btn-primary" [routerLink]="['/subjects', subjectId, 'works', workId, 'key-fields', 'new']">New parameter</a>
+    <h2 title="Плейсхолдеры в постановке; значения задаются отдельно для каждого ученика">Параметры</h2>
+    <div class="header-actions">
+      <a class="btn" title="Назначить значения параметров ученикам" [routerLink]="['/subjects', subjectId, 'works', workId, 'assignments']">Назначения</a>
+      <a class="btn btn-primary" title="Добавить параметр (плейсхолдер) в задание" [routerLink]="['/subjects', subjectId, 'works', workId, 'key-fields', 'new']">Новый параметр</a>
+    </div>
   </div>
 
   <table class="table">
     <thead>
       <tr>
         <th>ID</th>
-        <th>Name</th>
-        <th>Description</th>
-        <th>Sort</th>
+        <th>Название</th>
+        <th>Описание</th>
+        <th>Назначено</th>
         <th></th>
       </tr>
     </thead>
@@ -49,33 +54,37 @@
           <td>{{ f.id }}</td>
           <td>{{ f.name }}</td>
           <td>{{ f.description ?? '—' }}</td>
-          <td>{{ f.sortOrder }}</td>
+          <td>
+            <span [class.text-danger]="f.assignedStudents < f.totalStudents">
+              {{ f.assignedStudents }}/{{ f.totalStudents }}
+            </span>
+          </td>
           <td class="actions">
-            <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId, 'key-fields', f.id, 'edit']">Edit</a>
-            <button class="btn btn-danger" (click)="removeKeyField(f)">Delete</button>
+            <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId, 'key-fields', f.id, 'edit']">Редактировать</a>
+            <button class="btn btn-danger" (click)="removeKeyField(f)">Удалить</button>
           </td>
         </tr>
       } @empty {
         <tr>
-          <td colspan="5" class="empty">No parameters yet.</td>
+          <td colspan="5" class="empty">Нет параметров.</td>
         </tr>
       }
     </tbody>
   </table>
 
   <div class="page-header section-header">
-    <h2>Artifacts</h2>
-    <a class="btn btn-primary" [routerLink]="['/subjects', subjectId, 'works', workId, 'blocks', 'new']">New artifact</a>
+    <h2 title="Требования к блоку ответа: текст / график / код">Артефакты</h2>
+    <a class="btn btn-primary" title="Добавить требование к блоку ответа" [routerLink]="['/subjects', subjectId, 'works', workId, 'blocks', 'new']">Новый артефакт</a>
   </div>
 
   <table class="table">
     <thead>
       <tr>
         <th>ID</th>
-        <th>Name</th>
-        <th>Type</th>
-        <th>Language</th>
-        <th>Required</th>
+        <th>Название</th>
+        <th>Тип</th>
+        <th>Язык</th>
+        <th>Обязательный</th>
         <th></th>
       </tr>
     </thead>
@@ -86,67 +95,17 @@
           <td>{{ b.name }}</td>
           <td>{{ b.blockType }}</td>
           <td>{{ b.language ?? '—' }}</td>
-          <td>{{ b.isRequired ? 'yes' : 'no' }}</td>
+          <td>{{ b.isRequired ? 'да' : 'нет' }}</td>
           <td class="actions">
-            <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId, 'blocks', b.id, 'edit']">Edit</a>
-            <button class="btn btn-danger" (click)="removeBlock(b)">Delete</button>
+            <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId, 'blocks', b.id, 'edit']">Редактировать</a>
+            <button class="btn btn-danger" (click)="removeBlock(b)">Удалить</button>
           </td>
         </tr>
       } @empty {
         <tr>
-          <td colspan="6" class="empty">No artifacts yet.</td>
+          <td colspan="6" class="empty">Нет артефактов.</td>
         </tr>
       }
     </tbody>
   </table>
-
-  <div class="page-header section-header">
-    <h2>Assignments</h2>
-  </div>
-
-  @if (importResult) {
-    <div class="alert alert-success">{{ importResult }}</div>
-  }
-
-  <div class="subject-card">
-    <h2>Import values</h2>
-    <p class="muted">Header: email or full_name + parameter names. Rows: student key + values, tab-separated.</p>
-    <textarea class="import-textarea" rows="5" [(ngModel)]="importText" placeholder="email&#9;task_number"></textarea>
-    <div class="form-actions">
-      <button class="btn btn-primary" (click)="importValues()" [disabled]="importing || !importText.trim()">Import</button>
-    </div>
-  </div>
-
-  @if (matrix && matrix.keyFieldNames.length === 0) {
-    <p class="empty">No parameters yet.</p>
-  } @else if (matrix) {
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Student</th>
-          @for (name of matrix.keyFieldNames; track name) {
-            <th>{{ name }}</th>
-          }
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (s of matrix.students; track s.studentId) {
-          <tr>
-            <td>{{ s.fullName ?? s.email ?? '—' }}</td>
-            @for (kfId of matrix.keyFieldIds; track kfId) {
-              <td>{{ getValue(s, kfId) || '—' }}</td>
-            }
-            <td class="actions">
-              <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId, 'students', s.studentId, 'values']">Edit</a>
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td [attr.colspan]="matrix.keyFieldNames.length + 2" class="empty">No students enrolled.</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  }
 </div>

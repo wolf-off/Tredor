@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SubjectApi.Data;
 using SubjectApi.Models;
+using SubjectApi.Util;
 
 namespace SubjectApi.Controllers;
 
@@ -167,7 +168,7 @@ public class WorkKeyFieldValuesController(AppDbContext db) : ControllerBase
 
         if (keyFields.Count == 0)
         {
-            return BadRequest(new { message = "This work has no parameters." });
+            return BadRequest(new { message = "У этого задания нет параметров." });
         }
 
         var students = await db.Enrollments
@@ -176,45 +177,90 @@ public class WorkKeyFieldValuesController(AppDbContext db) : ControllerBase
             .Select(e => e.Student!)
             .ToListAsync();
 
-        var (headers, rows) = ParseTsv(dto.Text);
-
-        string? keyColumn = null;
-        foreach (var h in headers)
+        var rows = ImportUtil.ParseRows(dto.Text);
+        if (rows.Count == 0)
         {
-            if (h == "email" || h == "full_name")
-            {
-                keyColumn = h;
-                break;
-            }
+            return Ok(new ImportResultDto(0, new List<string> { "Нет данных для импорта." }));
         }
 
-        if (keyColumn == null)
-        {
-            return BadRequest(new { message = "Header must contain an 'email' or 'full_name' column." });
-        }
+        var firstLower = rows[0].Select(t => t.ToLowerInvariant()).ToArray();
+        var hasHeader = firstLower.Contains("email") || firstLower.Contains("full_name");
 
-        var paramColumns = headers.Where(h => h != keyColumn).ToList();
-        var keyFieldByColumn = new Dictionary<string, WorkKeyField>();
-        foreach (var col in paramColumns)
+        var keyIndex = -1;
+        var keyColumn = string.Empty;
+        var paramColumns = new List<(int Column, WorkKeyField KeyField)>();
+        var dataStart = 0;
+
+        if (hasHeader)
         {
-            var kf = keyFields.FirstOrDefault(f => string.Equals(f.Name, col, StringComparison.OrdinalIgnoreCase));
-            if (kf == null)
+            keyIndex = Array.FindIndex(firstLower, t => t == "email" || t == "full_name");
+            keyColumn = firstLower[keyIndex];
+            dataStart = 1;
+
+            for (var c = 0; c < firstLower.Length; c++)
             {
-                return BadRequest(new { message = $"Unknown parameter column '{col}'." });
+                if (c == keyIndex)
+                {
+                    continue;
+                }
+
+                var kf = keyFields.FirstOrDefault(f => string.Equals(f.Name, firstLower[c], StringComparison.OrdinalIgnoreCase));
+                if (kf == null)
+                {
+                    return BadRequest(new { message = $"Неизвестная колонка параметра '{firstLower[c]}'." });
+                }
+
+                paramColumns.Add((c, kf));
             }
-            keyFieldByColumn[col] = kf;
+        }
+        else
+        {
+            var classified = ImportUtil.ClassifyColumns(rows);
+
+            for (var c = 0; c < classified.Length; c++)
+            {
+                if (classified[c] == "email" || classified[c] == "full_name")
+                {
+                    keyIndex = c;
+                    break;
+                }
+            }
+
+            if (keyIndex < 0)
+            {
+                return Ok(new ImportResultDto(0, new List<string> { "Не удалось определить колонку ученика (email или full_name)." }));
+            }
+
+            keyColumn = classified[keyIndex];
+
+            var sortedKeyFields = keyFields.OrderBy(f => f.SortOrder).ThenBy(f => f.Name).ToList();
+            var k = 0;
+            for (var c = 0; c < classified.Length; c++)
+            {
+                if (c == keyIndex)
+                {
+                    continue;
+                }
+
+                if (k < sortedKeyFields.Count)
+                {
+                    paramColumns.Add((c, sortedKeyFields[k]));
+                    k++;
+                }
+            }
         }
 
         var errors = new List<string>();
         var planned = new List<(Student Student, Dictionary<long, string> Values)>();
 
-        for (var i = 0; i < rows.Count; i++)
+        for (var i = dataStart; i < rows.Count; i++)
         {
             var row = rows[i];
-            var keyValue = row.TryGetValue(keyColumn, out var kv) ? kv.Trim() : string.Empty;
+            var keyValue = keyIndex >= 0 && keyIndex < row.Length ? row[keyIndex].Trim() : string.Empty;
+
             if (keyValue.Length == 0)
             {
-                errors.Add($"Row {i + 1}: empty {keyColumn}.");
+                errors.Add($"Строка {i + 1}: пустой {keyColumn}.");
                 continue;
             }
 
@@ -231,25 +277,25 @@ public class WorkKeyFieldValuesController(AppDbContext db) : ControllerBase
 
             if (matches.Count == 0)
             {
-                errors.Add($"Row {i + 1}: no student found for '{keyValue}'.");
+                errors.Add($"Строка {i + 1}: ученик '{keyValue}' не найден.");
                 continue;
             }
 
             if (matches.Count > 1)
             {
-                errors.Add($"Row {i + 1}: '{keyValue}' matches {matches.Count} students.");
+                errors.Add($"Строка {i + 1}: '{keyValue}' соответствует {matches.Count} ученикам.");
                 continue;
             }
 
             var values = new Dictionary<long, string>();
-            foreach (var col in paramColumns)
+            foreach (var (col, kf) in paramColumns)
             {
-                var kf = keyFieldByColumn[col];
-                if (row.TryGetValue(col, out var raw) && !string.IsNullOrWhiteSpace(raw))
+                if (col < row.Length && !string.IsNullOrWhiteSpace(row[col]))
                 {
-                    values[kf.Id] = raw.Trim();
+                    values[kf.Id] = row[col];
                 }
             }
+
             planned.Add((matches[0], values));
         }
 
@@ -313,46 +359,5 @@ public class WorkKeyFieldValuesController(AppDbContext db) : ControllerBase
         }
 
         return true;
-    }
-
-    private static (string[] Headers, List<Dictionary<string, string>> Rows) ParseTsv(string text)
-    {
-        var lines = text.Replace("\r\n", "\n").Split('\n');
-
-        var headerIndex = -1;
-        for (var i = 0; i < lines.Length; i++)
-        {
-            if (!string.IsNullOrWhiteSpace(lines[i]))
-            {
-                headerIndex = i;
-                break;
-            }
-        }
-
-        if (headerIndex < 0)
-        {
-            return (Array.Empty<string>(), new List<Dictionary<string, string>>());
-        }
-
-        var headers = lines[headerIndex].Split('\t').Select(h => h.Trim().ToLowerInvariant()).ToArray();
-        var rows = new List<Dictionary<string, string>>();
-
-        for (var i = headerIndex + 1; i < lines.Length; i++)
-        {
-            if (string.IsNullOrWhiteSpace(lines[i]))
-            {
-                continue;
-            }
-
-            var values = lines[i].Split('\t');
-            var row = new Dictionary<string, string>();
-            for (var j = 0; j < headers.Length && j < values.Length; j++)
-            {
-                row[headers[j]] = values[j];
-            }
-            rows.Add(row);
-        }
-
-        return (headers, rows);
     }
 }

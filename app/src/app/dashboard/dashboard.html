@@ -1,7 +1,7 @@
 <div class="page">
   <div class="page-header">
-    <h1>Dashboard</h1>
-    <a class="btn btn-primary" routerLink="/subjects">Subjects</a>
+    <h1>Новые сообщения</h1>
+    <a class="btn btn-primary" routerLink="/subjects">Предметы</a>
   </div>
 
   @if (error) {
@@ -9,17 +9,17 @@
   }
 
   @if (loading) {
-    <p>Loading…</p>
+    <p>Загрузка…</p>
   } @else {
     @for (group of groups; track group.subjectId) {
       <h2 class="group-title">{{ group.subjectName }}</h2>
       <table class="table">
         <thead>
           <tr>
-            <th>From</th>
-            <th>Message</th>
-            <th>Status</th>
-            <th>Received</th>
+            <th>От кого</th>
+            <th>Сообщение</th>
+            <th>Статус</th>
+            <th>Получено</th>
           </tr>
         </thead>
         <tbody>
@@ -34,7 +34,7 @@
         </tbody>
       </table>
     } @empty {
-      <p class="empty">No pending responses.</p>
+      <p class="empty">Нет новых сообщений.</p>
     }
   }
 </div>

@@ -9,21 +9,38 @@ namespace SubjectApi.Controllers;
 public class WorkKeyFieldsController(AppDbContext db) : ControllerBase
 {
     [HttpGet("api/works/{workId:long}/key-fields")]
-    public async Task<ActionResult<IEnumerable<WorkKeyFieldDto>>> GetByWork(long workId)
+    public async Task<ActionResult<IEnumerable<WorkKeyFieldListItemDto>>> GetByWork(long workId)
     {
-        if (!await db.Works.AnyAsync(w => w.Id == workId))
+        var work = await db.Works.FindAsync(workId);
+        if (work is null)
         {
             return NotFound();
         }
+
+        var totalStudents = await db.Enrollments.CountAsync(e => e.SubjectId == work.SubjectId);
 
         var fields = await db.WorkKeyFields
             .Where(f => f.WorkId == workId)
             .OrderBy(f => f.SortOrder)
             .ThenBy(f => f.Name)
-            .Select(f => ToDto(f))
             .ToListAsync();
 
-        return Ok(fields);
+        var assignedCounts = await db.WorkKeyFieldValues
+            .Where(v => v.WorkId == workId)
+            .GroupBy(v => v.KeyFieldId)
+            .Select(g => new { KeyFieldId = g.Key, Count = g.Count() })
+            .ToListAsync();
+
+        var assignedMap = assignedCounts.ToDictionary(a => a.KeyFieldId, a => a.Count);
+
+        var result = fields.Select(f => new WorkKeyFieldListItemDto(
+            f.Id,
+            f.Name,
+            f.Description,
+            assignedMap.TryGetValue(f.Id, out var c) ? c : 0,
+            totalStudents)).ToList();
+
+        return Ok(result);
     }
 
     [HttpPost("api/works/{workId:long}/key-fields")]
@@ -36,15 +53,14 @@ public class WorkKeyFieldsController(AppDbContext db) : ControllerBase
 
         if (await db.WorkKeyFields.AnyAsync(f => f.WorkId == workId && f.Name == dto.Name))
         {
-            return Conflict(new { message = $"Parameter '{dto.Name}' already exists in this work." });
+            return Conflict(new { message = $"Параметр '{dto.Name}' уже существует в этом задании." });
         }
 
         var field = new WorkKeyField
         {
             WorkId = workId,
             Name = dto.Name,
-            Description = dto.Description,
-            SortOrder = dto.SortOrder
+            Description = dto.Description
         };
 
         db.WorkKeyFields.Add(field);
@@ -76,12 +92,11 @@ public class WorkKeyFieldsController(AppDbContext db) : ControllerBase
 
         if (await db.WorkKeyFields.AnyAsync(f => f.WorkId == field.WorkId && f.Name == dto.Name && f.Id != id))
         {
-            return Conflict(new { message = $"Parameter '{dto.Name}' already exists in this work." });
+            return Conflict(new { message = $"Параметр '{dto.Name}' уже существует в этом задании." });
         }
 
         field.Name = dto.Name;
         field.Description = dto.Description;
-        field.SortOrder = dto.SortOrder;
 
         await db.SaveChangesAsync();
 
@@ -104,5 +119,5 @@ public class WorkKeyFieldsController(AppDbContext db) : ControllerBase
     }
 
     private static WorkKeyFieldDto ToDto(WorkKeyField f) =>
-        new(f.Id, f.Name, f.Description, f.SortOrder);
+        new(f.Id, f.Name, f.Description);
 }

@@ -1,7 +1,7 @@
 <div class="page page-narrow">
   <div class="page-header">
-    <h1>{{ isEdit ? 'Edit work' : 'New work' }}</h1>
-    <a class="btn" [routerLink]="['/subjects', subjectId]">Back</a>
+    <h1>{{ isEdit ? 'Редактировать задание' : 'Новое задание' }}</h1>
+    <a class="btn" [routerLink]="['/subjects', subjectId]">Назад</a>
   </div>
 
   @if (error) {
@@ -9,11 +9,11 @@
   }
 
   @if (loading) {
-    <p>Loading…</p>
+    <p>Загрузка…</p>
   } @else {
     <form class="form" [formGroup]="form" (ngSubmit)="submit()">
       <label>
-        Type
+        Тип
         <select formControlName="type">
           <option value="homework">homework</option>
           <option value="lab">lab</option>
@@ -21,52 +21,52 @@
       </label>
 
       <label>
-        Title
+        Название
         <input type="text" formControlName="title" />
       </label>
       @if (form.controls.title.invalid && form.controls.title.touched) {
-        <div class="field-error">Title is required.</div>
+        <div class="field-error">Название обязательно.</div>
       }
 
       <label>
-        Statement
-        <textarea formControlName="statement" rows="4"></textarea>
+        Постановка
+        <textarea formControlName="statement" rows="10"></textarea>
       </label>
       @if (form.controls.statement.invalid && form.controls.statement.touched) {
-        <div class="field-error">Statement is required.</div>
+        <div class="field-error">Постановка обязательна.</div>
       }
 
       <label>
-        How to check
-        <textarea formControlName="howToCheck" rows="3"></textarea>
+        Инструкции для проверки
+        <textarea formControlName="howToCheck" rows="10"></textarea>
       </label>
       @if (form.controls.howToCheck.invalid && form.controls.howToCheck.touched) {
-        <div class="field-error">How to check is required.</div>
+        <div class="field-error">Инструкции обязательны.</div>
       }
 
       <label>
-        Due at
+        Срок сдачи
         <input type="date" formControlName="dueAt" />
       </label>
       @if (form.controls.dueAt.invalid && form.controls.dueAt.touched) {
-        <div class="field-error">Due date is required.</div>
+        <div class="field-error">Срок обязателен.</div>
       }
 
       <label>
-        Email subject keyword
+        Ключевое слово темы письма
         <input type="text" formControlName="emailSubjectKeyword" />
       </label>
       @if (form.controls.emailSubjectKeyword.invalid && form.controls.emailSubjectKeyword.touched) {
-        <div class="field-error">Keyword is required.</div>
+        <div class="field-error">Ключевое слово обязательно.</div>
       }
 
       <label>
-        Description
+        Описание
         <textarea formControlName="description" rows="3"></textarea>
       </label>
 
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Save</button>
+        <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Сохранить</button>
       </div>
     </form>
   }

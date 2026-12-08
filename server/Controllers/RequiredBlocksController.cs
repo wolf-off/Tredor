@@ -35,7 +35,7 @@ public class RequiredBlocksController(AppDbContext db) : ControllerBase
 
         if (dto.BlockType == BlockType.code && string.IsNullOrWhiteSpace(dto.Language))
         {
-            return BadRequest(new { message = "Language is required for code blocks." });
+            return BadRequest(new { message = "Для блока типа code укажите язык." });
         }
 
         if (dto.BlockType != BlockType.code)
@@ -45,7 +45,7 @@ public class RequiredBlocksController(AppDbContext db) : ControllerBase
 
         if (await db.RequiredBlocks.AnyAsync(b => b.WorkId == workId && b.Name == dto.Name))
         {
-            return Conflict(new { message = $"Block '{dto.Name}' already exists in this work." });
+            return Conflict(new { message = $"Блок '{dto.Name}' уже существует в этом задании." });
         }
 
         var block = new RequiredBlock
@@ -88,7 +88,7 @@ public class RequiredBlocksController(AppDbContext db) : ControllerBase
 
         if (dto.BlockType == BlockType.code && string.IsNullOrWhiteSpace(dto.Language))
         {
-            return BadRequest(new { message = "Language is required for code blocks." });
+            return BadRequest(new { message = "Для блока типа code укажите язык." });
         }
 
         if (dto.BlockType != BlockType.code)
@@ -98,7 +98,7 @@ public class RequiredBlocksController(AppDbContext db) : ControllerBase
 
         if (await db.RequiredBlocks.AnyAsync(b => b.WorkId == block.WorkId && b.Name == dto.Name && b.Id != id))
         {
-            return Conflict(new { message = $"Block '{dto.Name}' already exists in this work." });
+            return Conflict(new { message = $"Блок '{dto.Name}' уже существует в этом задании." });
         }
 
         block.Name = dto.Name;

@@ -1,7 +1,7 @@
 <div class="page page-narrow">
   <div class="page-header">
-    <h1>{{ isEdit ? 'Edit subject' : 'New subject' }}</h1>
-    <a class="btn" routerLink="/subjects">Back</a>
+    <h1>{{ isEdit ? 'Редактировать предмет' : 'Новый предмет' }}</h1>
+    <a class="btn" routerLink="/subjects">Назад</a>
   </div>
 
   @if (error) {
@@ -9,29 +9,29 @@
   }
 
   @if (loading) {
-    <p>Loading…</p>
+    <p>Загрузка…</p>
   } @else {
     <form class="form" [formGroup]="form" (ngSubmit)="submit()">
       <label>
-        Name
+        Название
         <input type="text" formControlName="name" />
       </label>
       @if (form.controls.name.invalid && form.controls.name.touched) {
-        <div class="field-error">Name is required.</div>
+        <div class="field-error">Название обязательно.</div>
       }
 
       <label>
-        Code
+        Код
         <input type="text" formControlName="code" />
       </label>
 
       <label>
-        Description
+        Описание
         <textarea formControlName="description" rows="4"></textarea>
       </label>
 
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Save</button>
+        <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Сохранить</button>
       </div>
     </form>
   }

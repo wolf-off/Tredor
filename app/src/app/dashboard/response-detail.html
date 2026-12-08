@@ -4,29 +4,29 @@
   }
 
   <div class="page-header">
-    <a class="btn" routerLink="/">Back</a>
+    <a class="btn" routerLink="/">Назад</a>
   </div>
 
   @if (loading) {
-    <p>Loading…</p>
+    <p>Загрузка…</p>
   } @else if (response) {
     <div class="subject-card">
       <h1>{{ response.studentName ?? '—' }}</h1>
       <p class="muted">{{ response.studentEmail ?? '—' }} · {{ response.receivedAt | date: 'medium' }}</p>
-      <p><strong>Subject:</strong> {{ response.emailSubject }}</p>
+      <p><strong>Тема:</strong> {{ response.emailSubject }}</p>
       <span class="badge">{{ response.errorStatus }}</span>
       @if (response.parseError) {
-        <p class="error-text">Parse error: {{ response.parseError }}</p>
+        <p class="error-text">Ошибка разбора: {{ response.parseError }}</p>
       }
       @if (response.formationError) {
-        <p class="error-text">Formation error: {{ response.formationError }}</p>
+        <p class="error-text">Ошибка формирования: {{ response.formationError }}</p>
       }
       @if (response.sendingError) {
-        <p class="error-text">Send error: {{ response.sendingError }}</p>
+        <p class="error-text">Ошибка отправки: {{ response.sendingError }}</p>
       }
     </div>
 
-    <h2>Artifacts</h2>
+    <h2>Артефакты</h2>
     @for (a of response.artifacts; track a.id) {
       <div class="artifact-card">
         <div class="artifact-header">
@@ -40,38 +40,38 @@
           <pre class="artifact-text">{{ a.textContent }}</pre>
         }
         @if (a.type === 'chart' && a.attachmentName) {
-          <p>Attachment: {{ a.attachmentName }}</p>
+          <p>Вложение: {{ a.attachmentName }}</p>
         }
         @if (a.type === 'code') {
           @if (a.source === 'zip') {
             <p>Zip: {{ a.zipName }} / {{ a.zipInnerPath }}</p>
           }
           @if (a.source === 'git') {
-            <p>Repo: {{ a.repoUrl }} / {{ a.repoFilePath }}</p>
+            <p>Репозиторий: {{ a.repoUrl }} / {{ a.repoFilePath }}</p>
           }
         }
       </div>
     } @empty {
-      <p class="empty">No artifacts.</p>
+      <p class="empty">Нет артефактов.</p>
     }
 
-    <h2 class="section-header">Reply</h2>
+    <h2 class="section-header">Ответ</h2>
     <form class="form" [formGroup]="form" (ngSubmit)="submit()">
       <label>
-        Reply to student
+        Ответ ученику
         <textarea formControlName="remarks" rows="5"></textarea>
       </label>
       @if (form.controls.remarks.invalid && form.controls.remarks.touched) {
-        <div class="field-error">Reply is required.</div>
+        <div class="field-error">Ответ обязателен.</div>
       }
 
       <label>
-        Private notes
+        Личные заметки
         <textarea formControlName="notes" rows="3"></textarea>
       </label>
 
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit" [disabled]="form.invalid || saving">Send reply</button>
+        <button class="btn btn-primary" type="submit" [disabled]="form.invalid || saving">Отправить ответ</button>
       </div>
     </form>
   }

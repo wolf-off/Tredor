@@ -33,7 +33,7 @@ public class StudentsController(AppDbContext db) : ControllerBase
         var email = string.IsNullOrWhiteSpace(dto.Email) ? null : dto.Email.Trim();
         if (email != null && await db.Students.AnyAsync(s => s.Email == email && s.Id != id))
         {
-            return Conflict(new { message = $"Student with email '{email}' already exists." });
+            return Conflict(new { message = $"Ученик с email '{email}' уже существует." });
         }
 
         student.FullName = string.IsNullOrWhiteSpace(dto.FullName) ? null : dto.FullName.Trim();

@@ -51,7 +51,7 @@ export class StudentForm implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to load student';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось загрузить ученика';
         this.loading = false;
       }
     });
@@ -75,7 +75,7 @@ export class StudentForm implements OnInit {
       this.service.enroll(this.subjectId, payload).subscribe({
         next: () => this.router.navigate(['/subjects', this.subjectId, 'students']),
         error: (err) => {
-          this.error = err?.error?.message ?? err?.message ?? 'Failed to add student';
+          this.error = err?.error?.message ?? err?.message ?? 'Не удалось добавить ученика';
         }
       });
       return;
@@ -90,7 +90,7 @@ export class StudentForm implements OnInit {
     this.service.updateStudent(this.studentId, payload).subscribe({
       next: () => this.router.navigate(['/subjects', this.subjectId, 'students']),
       error: (err) => {
-        this.error = err?.error?.message ?? err?.message ?? 'Failed to save student';
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось сохранить ученика';
       }
     });
   }

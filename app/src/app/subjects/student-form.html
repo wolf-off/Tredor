@@ -1,7 +1,7 @@
 <div class="page page-narrow">
   <div class="page-header">
-    <h1>{{ isEdit ? 'Edit student' : 'Add student' }}</h1>
-    <a class="btn" [routerLink]="['/subjects', subjectId, 'students']">Back</a>
+    <h1>{{ isEdit ? 'Редактировать ученика' : 'Добавить ученика' }}</h1>
+    <a class="btn" [routerLink]="['/subjects', subjectId, 'students']">Назад</a>
   </div>
 
   @if (error) {
@@ -9,11 +9,11 @@
   }
 
   @if (loading) {
-    <p>Loading…</p>
+    <p>Загрузка…</p>
   } @else {
     <form class="form" [formGroup]="form" (ngSubmit)="submit()">
       <label>
-        Full name
+        Полное имя
         <input type="text" formControlName="fullName" />
       </label>
 
@@ -22,23 +22,23 @@
         <input type="email" formControlName="email" />
       </label>
       @if (form.controls.email.invalid && form.controls.email.touched) {
-        <div class="field-error">Enter a valid email.</div>
+        <div class="field-error">Введите корректный email.</div>
       }
 
       <label>
-        External ID
+        Внешний ID
         <input type="text" formControlName="externalId" />
       </label>
 
       @if (!isEdit) {
         <label>
-          Enrolled date
+          Дата зачисления
           <input type="date" formControlName="enrolledAt" />
         </label>
       }
 
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Save</button>
+        <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Сохранить</button>
       </div>
     </form>
   }

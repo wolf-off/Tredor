@@ -123,20 +123,20 @@ public class ResponsesController(AppDbContext db) : ControllerBase
     {
         if (parseError != null)
         {
-            return "parse error";
+            return "ошибка разбора";
         }
 
         if (formationError != null)
         {
-            return "formation error";
+            return "ошибка формирования";
         }
 
         if (sendingError != null)
         {
-            return "send error";
+            return "ошибка отправки";
         }
 
-        return sendStatus == SendStatus.sent ? "sent" : "awaiting reply";
+        return sendStatus == SendStatus.sent ? "отправлено" : "ожидает ответа";
     }
 
     private static string FirstLine(string? text)

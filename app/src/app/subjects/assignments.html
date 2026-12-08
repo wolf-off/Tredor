@@ -1,0 +1,64 @@
+<div class="page">
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+  @if (importResult) {
+    <div class="alert alert-success">{{ importResult }}</div>
+  }
+
+  <div class="page-header">
+    <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId]">Назад</a>
+    <button class="btn btn-primary" title="Импорт значений параметров из текста" (click)="showImport = true">Импорт</button>
+  </div>
+
+  <h1>Назначения параметров</h1>
+
+  @if (loading) {
+    <p>Загрузка…</p>
+  } @else if (matrix && matrix.keyFieldNames.length === 0) {
+    <p class="empty">В этом задании нет параметров.</p>
+  } @else if (matrix) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Ученик</th>
+          @for (name of matrix.keyFieldNames; track name) {
+            <th>{{ name }}</th>
+          }
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of matrix.students; track s.studentId) {
+          <tr>
+            <td>{{ s.fullName ?? s.email ?? '—' }}</td>
+            @for (kfId of matrix.keyFieldIds; track kfId) {
+              <td>{{ getValue(s, kfId) || '—' }}</td>
+            }
+            <td class="actions">
+              <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId, 'students', s.studentId, 'values']">Редактировать</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="matrix.keyFieldNames.length + 2" class="empty">Нет зачисленных учеников.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (showImport) {
+    <div class="modal-overlay" (click)="showImport = false">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <h2>Импорт значений</h2>
+        <p class="muted">Вставьте значения параметров. Поля в строке разделяются табуляцией. Первая строка — названия столбцов: email (или full_name) + имена параметров задания. Если названий нет, колонка ученика определяется автоматически (email — по формату, полное имя — несколько слов с заглавной буквы), остальные колонки — параметры по порядку.</p>
+        <textarea class="import-textarea" rows="8" [(ngModel)]="importText" placeholder="email&#9;task_number"></textarea>
+        <div class="modal-actions">
+          <button class="btn" (click)="showImport = false">Отмена</button>
+          <button class="btn btn-primary" (click)="importValues()" [disabled]="importing || !importText.trim()">Импортировать</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

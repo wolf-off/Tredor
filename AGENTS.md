@@ -21,3 +21,10 @@ When the schema changes, in `data/`:
 2. Update `data/create.sql` so it reflects the new schema.
 3. If existing databases must be migrated automatically, add the equivalent
    idempotent statement to the startup DDL in `server/Program.cs`.
+
+## UI texts and tooltips
+
+- Navigation items and action buttons carry `title` tooltips, and import modals
+  describe the expected input format.
+- When the behavior of a feature changes, update its tooltip/description
+  accordingly so the help text stays accurate.

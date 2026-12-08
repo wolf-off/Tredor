@@ -1,7 +1,7 @@
 <div class="page page-narrow">
   <div class="page-header">
-    <h1>{{ isEdit ? 'Edit artifact' : 'New artifact' }}</h1>
-    <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId]">Back</a>
+    <h1>{{ isEdit ? 'Редактировать артефакт' : 'Новый артефакт' }}</h1>
+    <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId]">Назад</a>
   </div>
 
   @if (error) {
@@ -9,19 +9,19 @@
   }
 
   @if (loading) {
-    <p>Loading…</p>
+    <p>Загрузка…</p>
   } @else {
     <form class="form" [formGroup]="form" (ngSubmit)="submit()">
       <label>
-        Name
+        Название
         <input type="text" formControlName="name" />
       </label>
       @if (form.controls.name.invalid && form.controls.name.touched) {
-        <div class="field-error">Name is required.</div>
+        <div class="field-error">Название обязательно.</div>
       }
 
       <label>
-        Type
+        Тип
         <select formControlName="blockType">
           <option value="text">text</option>
           <option value="chart">chart</option>
@@ -31,28 +31,28 @@
 
       @if (form.controls.blockType.value === 'code') {
         <label>
-          Language
+          Язык
           <input type="text" formControlName="language" />
         </label>
       }
 
       <label class="checkbox-label">
         <input type="checkbox" formControlName="isRequired" />
-        Required
+        Обязательный
       </label>
 
       <label class="checkbox-label">
         <input type="checkbox" formControlName="isUnique" />
-        Unique
+        Уникальный
       </label>
 
       <label>
-        Comment
+        Комментарий
         <textarea formControlName="comment" rows="3"></textarea>
       </label>
 
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Save</button>
+        <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Сохранить</button>
       </div>
     </form>
   }
