@@ -14,6 +14,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Response> Responses => Set<Response>();
     public DbSet<ResponseArtifact> ResponseArtifacts => Set<ResponseArtifact>();
     public DbSet<WorkKeyFieldValue> WorkKeyFieldValues => Set<WorkKeyFieldValue>();
+    public DbSet<AttendanceDay> AttendanceDays => Set<AttendanceDay>();
+    public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -291,6 +293,57 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(x => x.Value)
                 .HasColumnName("value")
                 .IsRequired();
+        });
+
+        modelBuilder.Entity<AttendanceDay>(entity =>
+        {
+            entity.ToTable("attendance_day");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id)
+                .HasColumnName("id")
+                .ValueGeneratedOnAdd();
+            entity.Property(x => x.SubjectId)
+                .HasColumnName("subject_id");
+            entity.Property(x => x.Day)
+                .HasColumnName("day")
+                .HasColumnType("date");
+            entity.Property(x => x.CreatedAt)
+                .HasColumnName("created_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAdd();
+
+            entity.HasOne(x => x.Subject)
+                .WithMany()
+                .HasForeignKey(x => x.SubjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(x => new { x.SubjectId, x.Day }).IsUnique();
+        });
+
+        modelBuilder.Entity<AttendanceRecord>(entity =>
+        {
+            entity.ToTable("attendance_record");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id)
+                .HasColumnName("id")
+                .ValueGeneratedOnAdd();
+            entity.Property(x => x.DayId)
+                .HasColumnName("day_id");
+            entity.Property(x => x.StudentId)
+                .HasColumnName("student_id");
+            entity.Property(x => x.Present)
+                .HasColumnName("present");
+
+            entity.HasOne(x => x.Day)
+                .WithMany(d => d.Records)
+                .HasForeignKey(x => x.DayId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(x => x.Student)
+                .WithMany()
+                .HasForeignKey(x => x.StudentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(x => new { x.DayId, x.StudentId }).IsUnique();
         });
     }
 }

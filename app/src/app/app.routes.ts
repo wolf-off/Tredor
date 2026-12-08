@@ -12,6 +12,7 @@ import { KeyFieldForm } from './subjects/key-field-form';
 import { BlockForm } from './subjects/block-form';
 import { KeyFieldValuesForm } from './subjects/key-field-values-form';
 import { Assignments } from './subjects/assignments';
+import { Attendance } from './subjects/attendance';
 
 export const routes: Routes = [
   { path: '', component: Dashboard },
@@ -21,6 +22,7 @@ export const routes: Routes = [
   { path: 'subjects/:id', component: SubjectDetail },
   { path: 'subjects/:id/edit', component: SubjectForm },
   { path: 'subjects/:id/students', component: SubjectStudents },
+  { path: 'subjects/:id/attendance', component: Attendance },
   { path: 'subjects/:id/students/new', component: StudentForm },
   { path: 'subjects/:id/students/:studentId/edit', component: StudentForm },
   { path: 'subjects/:id/works/new', component: WorkForm },

@@ -5,7 +5,10 @@
 
   <div class="page-header">
     <a class="btn" routerLink="/subjects">Назад</a>
-    <a class="btn btn-primary" title="Ученики, зачисленные на предмет" [routerLink]="['/subjects', subjectId, 'students']">Студенты</a>
+    <div class="header-actions">
+      <a class="btn" title="Журнал посещаемости по предмету" [routerLink]="['/subjects', subjectId, 'attendance']">Посещаемость</a>
+      <a class="btn btn-primary" title="Ученики, зачисленные на предмет" [routerLink]="['/subjects', subjectId, 'students']">Студенты</a>
+    </div>
   </div>
 
   @if (subject) {

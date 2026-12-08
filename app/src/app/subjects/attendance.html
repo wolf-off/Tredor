@@ -1,0 +1,125 @@
+<div class="page">
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+  @if (success) {
+    <div class="alert alert-success">{{ success }}</div>
+  }
+
+  <div class="page-header">
+    <a class="btn" [routerLink]="['/subjects', subjectId]">Назад</a>
+    <div class="header-actions">
+      <button class="btn" title="Импорт посещаемости из текста" (click)="openImport()">Импорт</button>
+      <button class="btn btn-primary" title="Зарегистрировать новый день" (click)="openAddDay()">Добавить день</button>
+    </div>
+  </div>
+
+  <h1>Посещаемость — {{ subject?.name ?? '' }}</h1>
+
+  @if (loading) {
+    <p>Загрузка…</p>
+  } @else {
+    @if (days.length === 0) {
+      <p class="empty">Нет зарегистрированных дней.</p>
+    } @else {
+      <div class="attendance-scroll">
+        <table class="table attendance-table">
+          <thead>
+            <tr>
+              <th class="student-col">Ученик</th>
+              @for (d of days; track d.id) {
+                <th class="day-col">
+                  <div class="day-header">
+                    <span title="Дата дня">{{ formatDay(d.day) }}</span>
+                    <div class="day-actions">
+                      <button class="btn btn-sm" title="Изменить день" (click)="openEditDay(d)">Изменить</button>
+                      <button class="btn btn-sm btn-danger" title="Удалить день" (click)="deleteDay(d)">Удалить</button>
+                    </div>
+                  </div>
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of students; track s.studentId) {
+              <tr>
+                <td class="student-col">{{ displayName(s) }}</td>
+                @for (d of days; track d.id) {
+                  <td class="day-col">
+                    <span
+                      class="cell"
+                      [class.present]="isPresent(d.id, s.studentId)"
+                      [class.absent]="!isPresent(d.id, s.studentId)"
+                      [title]="isPresent(d.id, s.studentId) ? 'Присутствовал' : 'Отсутствовал'">
+                      {{ isPresent(d.id, s.studentId) ? '+' : '−' }}
+                    </span>
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="1" class="empty">Нет зачисленных учеников.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  @if (showDayModal) {
+    <div class="modal-overlay" (click)="closeDayModal()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <h2>{{ editingDayId ? 'Изменить день' : 'Новый день' }}</h2>
+
+        <div class="form">
+          <label>
+            Дата
+            <input type="date" [(ngModel)]="modalDay">
+          </label>
+        </div>
+
+        <div class="modal-students">
+          @for (row of modalRows; track row.studentId) {
+            <div class="modal-student-row">
+              <span>{{ row.fullName ?? row.email ?? ('#' + row.studentId) }}</span>
+              <label class="switch" [title]="row.present ? 'Присутствовал' : 'Отсутствовал'">
+                <input type="checkbox" [(ngModel)]="row.present">
+                <span class="slider"></span>
+              </label>
+            </div>
+          } @empty {
+            <p class="empty">Нет зачисленных учеников.</p>
+          }
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn" (click)="closeDayModal()">Отмена</button>
+          <button class="btn btn-primary" (click)="saveDay()" [disabled]="saving || !modalDay">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (showImport) {
+    <div class="modal-overlay" (click)="showImport = false">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <h2>Импорт посещаемости</h2>
+        <p class="muted">
+          Каждая строка — один присутствовавший студент. Части имени могут идти в другом
+          порядке или частично отсутствовать, но имя должно однозначно определять одного
+          зачисленного студента. Если хотя бы одна строка не определена, импорт не выполняется.
+        </p>
+        <label class="import-day-field">
+          Дата
+          <input type="date" [(ngModel)]="importDay">
+        </label>
+        <textarea class="import-textarea" rows="10" [(ngModel)]="importText" placeholder="Иванов Иван&#10;Петров Пётр"></textarea>
+        <div class="modal-actions">
+          <button class="btn" (click)="showImport = false">Отмена</button>
+          <button class="btn btn-primary" (click)="importAttendance()" [disabled]="importing || !importText.trim()">Импортировать</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

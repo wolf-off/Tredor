@@ -37,3 +37,11 @@ C:\repos\Tredor\Src\server\obj\Debug\net10.0\SubjectApi.pdb
 C:\repos\Tredor\Src\server\obj\Debug\net10.0\SubjectApi.genruntimeconfig.cache
 C:\repos\Tredor\Src\server\obj\Debug\net10.0\ref\SubjectApi.dll
 C:\repos\Tredor\Src\server\obj\Debug\net10.0\SubjectApi.sourcelink.json
+C:\Users\sulta\AppData\Local\Temp\kilo\subjectapi-build\appsettings.Development.json
+C:\Users\sulta\AppData\Local\Temp\kilo\subjectapi-build\appsettings.json
+C:\Users\sulta\AppData\Local\Temp\kilo\subjectapi-build\SubjectApi.staticwebassets.endpoints.json
+C:\Users\sulta\AppData\Local\Temp\kilo\subjectapi-build\SubjectApi.exe
+C:\Users\sulta\AppData\Local\Temp\kilo\subjectapi-build\SubjectApi.deps.json
+C:\Users\sulta\AppData\Local\Temp\kilo\subjectapi-build\SubjectApi.runtimeconfig.json
+C:\Users\sulta\AppData\Local\Temp\kilo\subjectapi-build\SubjectApi.dll
+C:\Users\sulta\AppData\Local\Temp\kilo\subjectapi-build\SubjectApi.pdb

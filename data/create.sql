@@ -16,6 +16,8 @@ DROP TABLE  IF EXISTS work_student_snapshot   CASCADE;
 DROP TABLE  IF EXISTS work_key_field_value    CASCADE;
 DROP TABLE  IF EXISTS work_key_field          CASCADE;
 DROP TABLE  IF EXISTS work                    CASCADE;
+DROP TABLE  IF EXISTS attendance_record       CASCADE;
+DROP TABLE  IF EXISTS attendance_day          CASCADE;
 DROP TABLE  IF EXISTS enrollment              CASCADE;
 DROP TABLE  IF EXISTS student                 CASCADE;
 DROP TABLE  IF EXISTS subject                 CASCADE;
@@ -277,6 +279,31 @@ BEFORE INSERT OR UPDATE ON response_artifact
 FOR EACH ROW EXECUTE FUNCTION fn_check_artifact_uniqueness();
 
 -- ------------------------------------------------------------
+-- 12. День посещаемости (Предмет × Дата)
+-- ------------------------------------------------------------
+CREATE TABLE attendance_day (
+    id         BIGSERIAL   PRIMARY KEY,
+    subject_id BIGINT      NOT NULL REFERENCES subject(id) ON DELETE CASCADE,
+    day        DATE        NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_attendance_day UNIQUE (subject_id, day)
+);
+CREATE INDEX idx_attendance_day_subject ON attendance_day(subject_id);
+
+-- ------------------------------------------------------------
+-- 13. Запись посещаемости (День × Ученик)
+-- ------------------------------------------------------------
+CREATE TABLE attendance_record (
+    id         BIGSERIAL PRIMARY KEY,
+    day_id     BIGINT    NOT NULL REFERENCES attendance_day(id) ON DELETE CASCADE,
+    student_id BIGINT    NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+    present    BOOLEAN   NOT NULL DEFAULT TRUE,
+    CONSTRAINT uq_attendance_record UNIQUE (day_id, student_id)
+);
+CREATE INDEX idx_attendance_record_day     ON attendance_record(day_id);
+CREATE INDEX idx_attendance_record_student ON attendance_record(student_id);
+
+-- ------------------------------------------------------------
 -- Комментарии
 -- ------------------------------------------------------------
 COMMENT ON TABLE  subject  IS 'Справочник предметов/курсов';
@@ -313,6 +340,12 @@ COMMENT ON TABLE  response_artifact IS 'Распарсенные артефак�
 COMMENT ON COLUMN response_artifact.required_block_id IS 'Какой блок требования реализует артефакт';
 COMMENT ON COLUMN response_artifact.parse_status      IS 'Статус разбора артефакта';
 COMMENT ON COLUMN response_artifact.parse_error       IS 'Текст ошибки разбора (если parse_status = failed)';
+
+COMMENT ON TABLE  attendance_day IS 'День, за который фиксируется посещаемость по предмету';
+COMMENT ON COLUMN attendance_day.day IS 'Дата дня (уникальна в рамках предмета)';
+
+COMMENT ON TABLE  attendance_record IS 'Отметка о посещаемости ученика в конкретный день';
+COMMENT ON COLUMN attendance_record.present IS 'TRUE — присутствовал (+), FALSE — отсутствовал (−)';
 
 -- ------------------------------------------------------------
 -- Вьюха для восстановления цепочек

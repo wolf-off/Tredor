@@ -4,6 +4,29 @@ namespace SubjectApi.Util;
 
 public static class ImportUtil
 {
+    // Splits a full name into normalized tokens so that "Иванов Иван" and "Иван Иванов" match.
+    public static string[] NameTokens(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return Array.Empty<string>();
+        }
+
+        return name.ToLowerInvariant()
+            .Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(t => t.Trim(',', '.', ';', ':', '(', ')', '"'))
+            .Where(t => t.Length > 0)
+            .ToArray();
+    }
+
+    // Matches when every token of the query is present in the candidate name (order-insensitive subset).
+    public static bool NameMatches(IReadOnlyCollection<string> queryTokens, IReadOnlyCollection<string> nameTokens)
+    {
+        return queryTokens.Count > 0
+            && queryTokens.Count <= nameTokens.Count
+            && queryTokens.All(nameTokens.Contains);
+    }
+
     public static List<string[]> ParseRows(string text)
     {
         var rows = new List<string[]>();
