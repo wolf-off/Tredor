@@ -30,15 +30,15 @@ public class StudentsController(AppDbContext db) : ControllerBase
             return NotFound();
         }
 
-        var email = dto.Email.Trim();
-        if (await db.Students.AnyAsync(s => s.Email == email && s.Id != id))
+        var email = string.IsNullOrWhiteSpace(dto.Email) ? null : dto.Email.Trim();
+        if (email != null && await db.Students.AnyAsync(s => s.Email == email && s.Id != id))
         {
             return Conflict(new { message = $"Student with email '{email}' already exists." });
         }
 
-        student.FullName = dto.FullName.Trim();
+        student.FullName = string.IsNullOrWhiteSpace(dto.FullName) ? null : dto.FullName.Trim();
         student.Email = email;
-        student.ExternalId = dto.ExternalId?.Trim();
+        student.ExternalId = string.IsNullOrWhiteSpace(dto.ExternalId) ? null : dto.ExternalId.Trim();
 
         await db.SaveChangesAsync();
 

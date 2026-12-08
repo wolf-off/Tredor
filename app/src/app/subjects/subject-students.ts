@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { SubjectService } from '../services/subject.service';
 import { SubjectStudentsService } from '../services/subject-students.service';
 import { SubjectItem } from '../models/subject';
@@ -7,7 +8,7 @@ import { SubjectStudent } from '../models/student';
 
 @Component({
   selector: 'app-subject-students',
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule],
   templateUrl: './subject-students.html',
   styleUrl: './subject-students.css'
 })
@@ -21,6 +22,10 @@ export class SubjectStudents implements OnInit {
   students: SubjectStudent[] = [];
   loading = true;
   error: string | null = null;
+
+  importText = '';
+  importing = false;
+  importResult: string | null = null;
 
   ngOnInit(): void {
     this.subjectId = Number(this.route.snapshot.paramMap.get('id'));
@@ -53,8 +58,35 @@ export class SubjectStudents implements OnInit {
     });
   }
 
+  importStudents(): void {
+    if (!this.importText.trim()) {
+      return;
+    }
+
+    this.importing = true;
+    this.importResult = null;
+    this.error = null;
+
+    this.service.importStudents(this.subjectId, this.importText).subscribe({
+      next: (result) => {
+        this.importing = false;
+        this.importResult = `Imported ${result.imported} student(s)`;
+        if (result.errors.length) {
+          this.importResult += `; skipped: ${result.errors.join(', ')}`;
+        }
+        this.importText = '';
+        this.load();
+      },
+      error: (err) => {
+        this.importing = false;
+        this.error = err?.error?.message ?? err?.message ?? 'Failed to import students';
+      }
+    });
+  }
+
   remove(item: SubjectStudent): void {
-    if (!confirm(`Remove "${item.fullName}" from this subject?`)) {
+    const name = item.fullName ?? item.email ?? 'student';
+    if (!confirm(`Remove "${name}" from this subject?`)) {
       return;
     }
 

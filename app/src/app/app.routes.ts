@@ -10,6 +10,7 @@ import { WorkForm } from './subjects/work-form';
 import { WorkDetail } from './subjects/work-detail';
 import { KeyFieldForm } from './subjects/key-field-form';
 import { BlockForm } from './subjects/block-form';
+import { KeyFieldValuesForm } from './subjects/key-field-values-form';
 
 export const routes: Routes = [
   { path: '', component: Dashboard },
@@ -27,5 +28,6 @@ export const routes: Routes = [
   { path: 'subjects/:id/works/:workId/key-fields/new', component: KeyFieldForm },
   { path: 'subjects/:id/works/:workId/key-fields/:keyFieldId/edit', component: KeyFieldForm },
   { path: 'subjects/:id/works/:workId/blocks/new', component: BlockForm },
-  { path: 'subjects/:id/works/:workId/blocks/:blockId/edit', component: BlockForm }
+  { path: 'subjects/:id/works/:workId/blocks/:blockId/edit', component: BlockForm },
+  { path: 'subjects/:id/works/:workId/students/:studentId/values', component: KeyFieldValuesForm }
 ];

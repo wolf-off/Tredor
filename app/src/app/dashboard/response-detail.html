@@ -11,8 +11,8 @@
     <p>Loading…</p>
   } @else if (response) {
     <div class="subject-card">
-      <h1>{{ response.studentName }}</h1>
-      <p class="muted">{{ response.studentEmail }} · {{ response.receivedAt | date: 'medium' }}</p>
+      <h1>{{ response.studentName ?? '—' }}</h1>
+      <p class="muted">{{ response.studentEmail ?? '—' }} · {{ response.receivedAt | date: 'medium' }}</p>
       <p><strong>Subject:</strong> {{ response.emailSubject }}</p>
       <span class="badge">{{ response.errorStatus }}</span>
       @if (response.parseError) {

@@ -51,8 +51,8 @@ CREATE TABLE subject (
 -- ------------------------------------------------------------
 CREATE TABLE student (
     id          BIGSERIAL   PRIMARY KEY,
-    full_name   TEXT        NOT NULL,
-    email       TEXT        NOT NULL,
+    full_name   TEXT,
+    email       TEXT,
     external_id TEXT,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT uq_student_email UNIQUE (email)

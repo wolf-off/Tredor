@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<RequiredBlock> RequiredBlocks => Set<RequiredBlock>();
     public DbSet<Response> Responses => Set<Response>();
     public DbSet<ResponseArtifact> ResponseArtifacts => Set<ResponseArtifact>();
+    public DbSet<WorkKeyFieldValue> WorkKeyFieldValues => Set<WorkKeyFieldValue>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -44,11 +45,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasColumnName("id")
                 .ValueGeneratedOnAdd();
             entity.Property(x => x.FullName)
-                .HasColumnName("full_name")
-                .IsRequired();
+                .HasColumnName("full_name");
             entity.Property(x => x.Email)
-                .HasColumnName("email")
-                .IsRequired();
+                .HasColumnName("email");
             entity.Property(x => x.ExternalId)
                 .HasColumnName("external_id");
             entity.Property(x => x.CreatedAt)
@@ -274,6 +273,24 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .WithMany()
                 .HasForeignKey(x => x.RequiredBlockId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<WorkKeyFieldValue>(entity =>
+        {
+            entity.ToTable("work_key_field_value");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id)
+                .HasColumnName("id")
+                .ValueGeneratedOnAdd();
+            entity.Property(x => x.WorkId)
+                .HasColumnName("work_id");
+            entity.Property(x => x.StudentId)
+                .HasColumnName("student_id");
+            entity.Property(x => x.KeyFieldId)
+                .HasColumnName("work_key_field_id");
+            entity.Property(x => x.Value)
+                .HasColumnName("value")
+                .IsRequired();
         });
     }
 }

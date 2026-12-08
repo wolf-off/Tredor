@@ -56,6 +56,7 @@ API будет доступен на `http://localhost:5180` (Swagger/OpenAPI �
 - `/api/subjects/{id}/works`, `/api/works/{id}` — работы предмета (поле `due_at` — только дата)
 - `/api/works/{workId}/key-fields`, `/api/key-fields/{id}` — параметры работы
 - `/api/works/{workId}/blocks`, `/api/blocks/{id}` — артефакты работы
+- `/api/works/{workId}/key-field-values` — значения параметров по студентам (просмотр/редактирование/импорт)
 - `/api/subjects/{id}/students` — ученики предмета (зачисление/отчисление)
 - `/api/students/{id}` — просмотр/редактирование ученика (сущность общая для всех предметов)
 

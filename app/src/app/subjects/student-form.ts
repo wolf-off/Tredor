@@ -23,8 +23,8 @@ export class StudentForm implements OnInit {
   error: string | null = null;
 
   form = new FormGroup({
-    fullName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    fullName: new FormControl('', { nonNullable: true }),
+    email: new FormControl('', { nonNullable: true, validators: [Validators.email] }),
     externalId: new FormControl(''),
     enrolledAt: new FormControl('')
   });
@@ -44,8 +44,8 @@ export class StudentForm implements OnInit {
     this.service.getStudent(this.studentId).subscribe({
       next: (s) => {
         this.form.patchValue({
-          fullName: s.fullName,
-          email: s.email,
+          fullName: s.fullName ?? '',
+          email: s.email ?? '',
           externalId: s.externalId ?? ''
         });
         this.loading = false;
@@ -66,8 +66,8 @@ export class StudentForm implements OnInit {
 
     if (this.studentId === null) {
       const payload: EnrollStudent = {
-        fullName: (value.fullName ?? '').trim(),
-        email: (value.email ?? '').trim(),
+        fullName: (value.fullName ?? '').trim() || null,
+        email: (value.email ?? '').trim() || null,
         externalId: value.externalId?.trim() || null,
         enrolledAt: value.enrolledAt?.trim() || null
       };
@@ -82,8 +82,8 @@ export class StudentForm implements OnInit {
     }
 
     const payload: StudentUpsert = {
-      fullName: (value.fullName ?? '').trim(),
-      email: (value.email ?? '').trim(),
+      fullName: (value.fullName ?? '').trim() || null,
+      email: (value.email ?? '').trim() || null,
       externalId: value.externalId?.trim() || null
     };
 

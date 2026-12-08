@@ -1,7 +1,7 @@
 export interface Student {
   id: number;
-  fullName: string;
-  email: string;
+  fullName: string | null;
+  email: string | null;
   externalId?: string | null;
   createdAt: string;
 }
@@ -9,21 +9,26 @@ export interface Student {
 export interface SubjectStudent {
   enrollmentId: number;
   studentId: number;
-  fullName: string;
-  email: string;
+  fullName: string | null;
+  email: string | null;
   externalId?: string | null;
   enrolledAt: string;
 }
 
 export interface EnrollStudent {
-  fullName: string;
-  email: string;
+  fullName?: string | null;
+  email?: string | null;
   externalId?: string | null;
   enrolledAt?: string | null;
 }
 
 export interface StudentUpsert {
-  fullName: string;
-  email: string;
+  fullName?: string | null;
+  email?: string | null;
   externalId?: string | null;
+}
+
+export interface ImportResult {
+  imported: number;
+  errors: string[];
 }

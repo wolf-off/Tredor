@@ -6,7 +6,7 @@ public record PendingResponseDto(
     long Id,
     long SubjectId,
     string SubjectName,
-    string StudentName,
+    string? StudentName,
     string Preview,
     string ErrorStatus,
     DateTimeOffset ReceivedAt);
@@ -34,8 +34,8 @@ public record ArtifactDto(
 
 public record ResponseDetailDto(
     long Id,
-    string StudentName,
-    string StudentEmail,
+    string? StudentName,
+    string? StudentEmail,
     string EmailSubject,
     DateTimeOffset ReceivedAt,
     string? Remarks,

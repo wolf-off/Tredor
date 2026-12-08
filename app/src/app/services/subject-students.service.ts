@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Student, SubjectStudent, EnrollStudent, StudentUpsert } from '../models/student';
+import { Student, SubjectStudent, EnrollStudent, StudentUpsert, ImportResult } from '../models/student';
 
 const BASE = 'http://localhost:5180/api';
 
@@ -19,6 +19,10 @@ export class SubjectStudentsService {
 
   enroll(subjectId: number, data: EnrollStudent): Observable<SubjectStudent> {
     return this.http.post<SubjectStudent>(`${BASE}/subjects/${subjectId}/students`, data);
+  }
+
+  importStudents(subjectId: number, text: string): Observable<ImportResult> {
+    return this.http.post<ImportResult>(`${BASE}/subjects/${subjectId}/students/import`, { text });
   }
 
   updateStudent(studentId: number, data: StudentUpsert): Observable<void> {

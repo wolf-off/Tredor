@@ -2,6 +2,9 @@
   @if (error) {
     <div class="alert alert-error">{{ error }}</div>
   }
+  @if (importResult) {
+    <div class="alert alert-success">{{ importResult }}</div>
+  }
 
   <div class="page-header">
     <a class="btn" [routerLink]="['/subjects', subjectId]">Back</a>
@@ -9,6 +12,15 @@
   </div>
 
   <h1>Students — {{ subject?.name ?? '' }}</h1>
+
+  <div class="subject-card">
+    <h2>Import students</h2>
+    <p class="muted">First line — column names (full_name, email, external_id). Then one student per line, fields separated by tab.</p>
+    <textarea class="import-textarea" rows="6" [(ngModel)]="importText" placeholder="full_name&#9;email&#9;external_id"></textarea>
+    <div class="form-actions">
+      <button class="btn btn-primary" (click)="importStudents()" [disabled]="importing || !importText.trim()">Import</button>
+    </div>
+  </div>
 
   @if (loading) {
     <p>Loading…</p>
@@ -26,8 +38,8 @@
       <tbody>
         @for (s of students; track s.enrollmentId) {
           <tr>
-            <td>{{ s.fullName }}</td>
-            <td>{{ s.email }}</td>
+            <td>{{ s.fullName ?? '—' }}</td>
+            <td>{{ s.email ?? '—' }}</td>
             <td>{{ s.externalId ?? '—' }}</td>
             <td>{{ s.enrolledAt }}</td>
             <td class="actions">

@@ -25,7 +25,7 @@
         <tbody>
           @for (r of group.responses; track r.id) {
             <tr class="clickable" [routerLink]="['/responses', r.id]">
-              <td>{{ r.studentName }}</td>
+              <td>{{ r.studentName ?? '—' }}</td>
               <td>{{ r.preview }}</td>
               <td><span class="status">{{ r.errorStatus }}</span></td>
               <td>{{ r.receivedAt | date: 'short' }}</td>

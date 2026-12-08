@@ -99,4 +99,54 @@
       }
     </tbody>
   </table>
+
+  <div class="page-header section-header">
+    <h2>Assignments</h2>
+  </div>
+
+  @if (importResult) {
+    <div class="alert alert-success">{{ importResult }}</div>
+  }
+
+  <div class="subject-card">
+    <h2>Import values</h2>
+    <p class="muted">Header: email or full_name + parameter names. Rows: student key + values, tab-separated.</p>
+    <textarea class="import-textarea" rows="5" [(ngModel)]="importText" placeholder="email&#9;task_number"></textarea>
+    <div class="form-actions">
+      <button class="btn btn-primary" (click)="importValues()" [disabled]="importing || !importText.trim()">Import</button>
+    </div>
+  </div>
+
+  @if (matrix && matrix.keyFieldNames.length === 0) {
+    <p class="empty">No parameters yet.</p>
+  } @else if (matrix) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          @for (name of matrix.keyFieldNames; track name) {
+            <th>{{ name }}</th>
+          }
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of matrix.students; track s.studentId) {
+          <tr>
+            <td>{{ s.fullName ?? s.email ?? '—' }}</td>
+            @for (kfId of matrix.keyFieldIds; track kfId) {
+              <td>{{ getValue(s, kfId) || '—' }}</td>
+            }
+            <td class="actions">
+              <a class="btn" [routerLink]="['/subjects', subjectId, 'works', workId, 'students', s.studentId, 'values']">Edit</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="matrix.keyFieldNames.length + 2" class="empty">No students enrolled.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
 </div>

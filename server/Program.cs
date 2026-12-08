@@ -59,12 +59,36 @@ using (var scope = app.Services.CreateScope())
 
         CREATE TABLE IF NOT EXISTS student (
             id          BIGSERIAL   PRIMARY KEY,
-            full_name   TEXT        NOT NULL,
-            email       TEXT        NOT NULL,
+            full_name   TEXT,
+            email       TEXT,
             external_id TEXT,
             created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
             CONSTRAINT uq_student_email UNIQUE (email)
         );
+
+        DO $$
+        BEGIN
+            IF EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'student' AND column_name = 'full_name'
+                  AND is_nullable = 'NO'
+            ) THEN
+                ALTER TABLE student ALTER COLUMN full_name DROP NOT NULL;
+            END IF;
+        END
+        $$;
+
+        DO $$
+        BEGIN
+            IF EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'student' AND column_name = 'email'
+                  AND is_nullable = 'NO'
+            ) THEN
+                ALTER TABLE student ALTER COLUMN email DROP NOT NULL;
+            END IF;
+        END
+        $$;
 
         CREATE TABLE IF NOT EXISTS enrollment (
             id          BIGSERIAL PRIMARY KEY,
@@ -224,6 +248,21 @@ using (var scope = app.Services.CreateScope())
             ),
             CONSTRAINT chk_artifact_parse_error CHECK ((parse_status = 'failed') = (parse_error IS NOT NULL))
         );
+
+        CREATE TABLE IF NOT EXISTS work_key_field_value (
+            id                BIGSERIAL PRIMARY KEY,
+            work_id           BIGINT    NOT NULL,
+            student_id        BIGINT    NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+            work_key_field_id BIGINT    NOT NULL,
+            value             TEXT      NOT NULL,
+            CONSTRAINT fk_wkfv_key_field
+                FOREIGN KEY (work_key_field_id, work_id)
+                REFERENCES work_key_field(id, work_id) ON DELETE CASCADE,
+            CONSTRAINT fk_wkfv_work
+                FOREIGN KEY (work_id) REFERENCES work(id) ON DELETE CASCADE,
+            CONSTRAINT uq_wkfv UNIQUE (work_id, student_id, work_key_field_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_wkfv_work_student ON work_key_field_value(work_id, student_id);
         """);
 }
 

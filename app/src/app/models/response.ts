@@ -2,7 +2,7 @@ export interface PendingResponse {
   id: number;
   subjectId: number;
   subjectName: string;
-  studentName: string;
+  studentName: string | null;
   preview: string;
   errorStatus: string;
   receivedAt: string;
@@ -33,8 +33,8 @@ export interface ArtifactDto {
 
 export interface ResponseDetail {
   id: number;
-  studentName: string;
-  studentEmail: string;
+  studentName: string | null;
+  studentEmail: string | null;
   emailSubject: string;
   receivedAt: string;
   remarks?: string | null;
