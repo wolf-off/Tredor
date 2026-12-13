@@ -1,0 +1,31 @@
+.sync-result {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  margin: 0.75rem 0;
+}
+
+.sync-result-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.sync-result-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.sync-result-label {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.sync-result-meta {
+  color: #64748b;
+  font-size: 0.85rem;
+  margin-left: auto;
+}
+
+.sync-error {
+  margin: 0.5rem 0 0;
+}

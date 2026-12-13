@@ -16,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<WorkKeyFieldValue> WorkKeyFieldValues => Set<WorkKeyFieldValue>();
     public DbSet<AttendanceDay> AttendanceDays => Set<AttendanceDay>();
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
+    public DbSet<SyncStatus> SyncStatuses => Set<SyncStatus>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -193,6 +194,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasColumnName("work_id");
             entity.Property(x => x.StudentId)
                 .HasColumnName("student_id");
+            entity.Property(x => x.SenderName)
+                .HasColumnName("sender_name");
+            entity.Property(x => x.SenderEmail)
+                .HasColumnName("sender_email");
+            entity.Property(x => x.EmlPath)
+                .HasColumnName("eml_path");
             entity.Property(x => x.OriginalEmailRef)
                 .HasColumnName("original_email_ref");
             entity.Property(x => x.EmailSubject)
@@ -229,7 +236,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasOne(x => x.Student)
                 .WithMany()
                 .HasForeignKey(x => x.StudentId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<ResponseArtifact>(entity =>
@@ -350,6 +357,27 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasIndex(x => new { x.DayId, x.StudentId }).IsUnique();
+        });
+
+        modelBuilder.Entity<SyncStatus>(entity =>
+        {
+            entity.ToTable("sync_status");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id)
+                .HasColumnName("id")
+                .ValueGeneratedNever();
+            entity.Property(x => x.Running)
+                .HasColumnName("running");
+            entity.Property(x => x.StartedAt)
+                .HasColumnName("started_at");
+            entity.Property(x => x.FinishedAt)
+                .HasColumnName("finished_at");
+            entity.Property(x => x.CreatedCount)
+                .HasColumnName("created_count");
+            entity.Property(x => x.NotCreatedCount)
+                .HasColumnName("not_created_count");
+            entity.Property(x => x.Error)
+                .HasColumnName("error");
         });
     }
 }

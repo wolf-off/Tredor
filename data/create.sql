@@ -9,6 +9,7 @@ BEGIN;
 DROP VIEW   IF EXISTS v_response_chain;
 DROP TRIGGER IF EXISTS trg_artifact_uniqueness ON response_artifact;
 DROP FUNCTION IF EXISTS fn_check_artifact_uniqueness();
+DROP TABLE  IF EXISTS sync_status             CASCADE;
 DROP TABLE  IF EXISTS response_artifact       CASCADE;
 DROP TABLE  IF EXISTS response                CASCADE;
 DROP TABLE  IF EXISTS required_block          CASCADE;
@@ -165,7 +166,10 @@ CREATE TABLE required_block (
 CREATE TABLE response (
     id                 BIGSERIAL         PRIMARY KEY,
     work_id            BIGINT            NOT NULL REFERENCES work(id) ON DELETE CASCADE,
-    student_id         BIGINT            NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+    student_id         BIGINT            REFERENCES student(id) ON DELETE SET NULL,
+    sender_name        TEXT,
+    sender_email       TEXT,
+    eml_path           TEXT,
     original_email_ref TEXT              NOT NULL,
     email_subject      TEXT              NOT NULL,
     normalized_subject TEXT              NOT NULL,
@@ -307,6 +311,20 @@ CREATE INDEX idx_attendance_record_day     ON attendance_record(day_id);
 CREATE INDEX idx_attendance_record_student ON attendance_record(student_id);
 
 -- ------------------------------------------------------------
+-- 14. Статус/результат последней синхронизации — единственная строка (id = 1)
+-- ------------------------------------------------------------
+CREATE TABLE sync_status (
+    id                BIGINT      PRIMARY KEY DEFAULT 1,
+    running           BOOLEAN     NOT NULL DEFAULT FALSE,
+    started_at        TIMESTAMPTZ,
+    finished_at       TIMESTAMPTZ,
+    created_count     INT         NOT NULL DEFAULT 0,
+    not_created_count INT         NOT NULL DEFAULT 0,
+    error             TEXT,
+    CONSTRAINT chk_sync_status_singleton CHECK (id = 1)
+);
+
+-- ------------------------------------------------------------
 -- Комментарии
 -- ------------------------------------------------------------
 COMMENT ON TABLE  subject  IS 'Справочник предметов/курсов';
@@ -333,6 +351,9 @@ COMMENT ON COLUMN required_block.is_unique IS 'TRUE — в ответе допу
 COMMENT ON TABLE  response IS 'Ответ ученика; цепочка — группировка по (тема письма, ученик)';
 COMMENT ON COLUMN response.remarks            IS 'Замечания — видит ученик';
 COMMENT ON COLUMN response.notes              IS 'Заметки — видит только преподаватель';
+COMMENT ON COLUMN response.sender_name        IS 'ФИО отправителя из письма (если студент не найден/не связан)';
+COMMENT ON COLUMN response.sender_email       IS 'Почта отправителя из письма (если студент не найден/не связан)';
+COMMENT ON COLUMN response.eml_path           IS 'Относительный путь к сохранённому .eml-письму в папке Works';
 COMMENT ON COLUMN response.normalized_subject IS 'Тема письма без Re:/Fwd: — ключ группировки цепочки';
 COMMENT ON COLUMN response.matched_keyword    IS 'Ключевое слово из work.email_subject_keyword, по которому ответ привязан к работе';
 COMMENT ON COLUMN response.parse_status       IS 'Статус разбора входящего письма';
@@ -353,6 +374,14 @@ COMMENT ON COLUMN attendance_day.photo_path IS 'Относительный пу�
 
 COMMENT ON TABLE  attendance_record IS 'Отметка о посещаемости ученика в конкретный день';
 COMMENT ON COLUMN attendance_record.present IS 'TRUE — присутствовал (+), FALSE — отсутствовал (−)';
+
+COMMENT ON TABLE  sync_status IS 'Статус и результат последней синхронизации (единственная строка)';
+COMMENT ON COLUMN sync_status.running           IS 'TRUE — синхронизация выполняется сейчас';
+COMMENT ON COLUMN sync_status.started_at        IS 'Момент запуска последней синхронизации';
+COMMENT ON COLUMN sync_status.finished_at       IS 'Момент завершения последней синхронизации';
+COMMENT ON COLUMN sync_status.created_count     IS 'Сколько ответов создано при последней синхронизации';
+COMMENT ON COLUMN sync_status.not_created_count IS 'Сколько писем осталось без ответа (не создано)';
+COMMENT ON COLUMN sync_status.error             IS 'Текст ошибки, если синхронизация завершилась с ошибкой';
 
 -- ------------------------------------------------------------
 -- Вьюха для восстановления цепочек

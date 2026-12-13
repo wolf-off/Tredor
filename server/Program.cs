@@ -1,7 +1,11 @@
+using System.Text;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using SubjectApi.Data;
 using SubjectApi.Models;
+using SubjectApi.Services;
+
+Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +14,9 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddHttpClient();
+builder.Services.AddSingleton<SyncService>();
+
+builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=postgres";
@@ -238,7 +245,10 @@ using (var scope = app.Services.CreateScope())
         CREATE TABLE IF NOT EXISTS response (
             id                 BIGSERIAL         PRIMARY KEY,
             work_id            BIGINT            NOT NULL REFERENCES work(id) ON DELETE CASCADE,
-            student_id         BIGINT            NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+            student_id         BIGINT            REFERENCES student(id) ON DELETE SET NULL,
+            sender_name        TEXT,
+            sender_email       TEXT,
+            eml_path           TEXT,
             original_email_ref TEXT              NOT NULL,
             email_subject      TEXT              NOT NULL,
             normalized_subject TEXT              NOT NULL,
@@ -260,6 +270,14 @@ using (var scope = app.Services.CreateScope())
                 OR (formation_error IS NULL AND sent_at IS NOT NULL)
             )
         );
+
+        ALTER TABLE response ALTER COLUMN student_id DROP NOT NULL;
+        ALTER TABLE response ADD COLUMN IF NOT EXISTS sender_name TEXT;
+        ALTER TABLE response ADD COLUMN IF NOT EXISTS sender_email TEXT;
+        ALTER TABLE response ADD COLUMN IF NOT EXISTS eml_path TEXT;
+        ALTER TABLE response DROP CONSTRAINT IF EXISTS response_student_id_fkey;
+        ALTER TABLE response ADD CONSTRAINT response_student_id_fkey
+            FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE SET NULL;
 
         CREATE TABLE IF NOT EXISTS response_artifact (
             id                BIGSERIAL            PRIMARY KEY,
@@ -335,6 +353,24 @@ using (var scope = app.Services.CreateScope())
 
         CREATE INDEX IF NOT EXISTS idx_attendance_record_day     ON attendance_record(day_id);
         CREATE INDEX IF NOT EXISTS idx_attendance_record_student ON attendance_record(student_id);
+
+        CREATE TABLE IF NOT EXISTS sync_status (
+            id                BIGINT PRIMARY KEY DEFAULT 1,
+            running           BOOLEAN     NOT NULL DEFAULT FALSE,
+            started_at        TIMESTAMPTZ,
+            finished_at       TIMESTAMPTZ,
+            created_count     INT         NOT NULL DEFAULT 0,
+            not_created_count INT         NOT NULL DEFAULT 0,
+            error             TEXT,
+            CONSTRAINT chk_sync_status_singleton CHECK (id = 1)
+        );
+
+        INSERT INTO sync_status (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+        UPDATE sync_status
+        SET running = FALSE,
+            finished_at = COALESCE(finished_at, now())
+        WHERE running = TRUE;
         """);
 }
 

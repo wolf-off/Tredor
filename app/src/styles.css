@@ -138,6 +138,15 @@ h1 {
   margin-left: 0.4rem;
 }
 
+.table tr.orphan,
+.table tr.orphan td {
+  color: #dc2626;
+}
+
+.table tr.orphan .status {
+  color: #dc2626;
+}
+
 .empty {
   text-align: center;
   color: #7b8794;
@@ -359,4 +368,38 @@ h2 {
   justify-content: flex-end;
   gap: 0.5rem;
   margin-top: 1rem;
+}
+
+.toolbar .nav a.syncing {
+  display: inline-block;
+  background: linear-gradient(90deg, #cbd5e1 0%, #7dd3fc 50%, #cbd5e1 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: sync-wave 1.4s linear infinite;
+}
+
+.sync-running {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: linear-gradient(90deg, #2563eb 0%, #60a5fa 50%, #2563eb 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: sync-wave 1.4s linear infinite;
+}
+
+@keyframes sync-wave {
+  from {
+    background-position: 200% center;
+  }
+  to {
+    background-position: -200% center;
+  }
 }

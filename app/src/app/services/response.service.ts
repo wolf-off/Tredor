@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { PendingSubjectGroup, ResponseDetail, ReplyUpsert } from '../models/response';
+import { PendingSubjectGroup, ResponseDetail, ReplyUpsert, ResponseEmail } from '../models/response';
 
 const BASE = 'http://localhost:5180/api';
 
@@ -15,6 +15,18 @@ export class ResponseService {
 
   getById(id: number): Observable<ResponseDetail> {
     return this.http.get<ResponseDetail>(`${BASE}/responses/${id}`);
+  }
+
+  getEmail(id: number): Observable<ResponseEmail> {
+    return this.http.get<ResponseEmail>(`${BASE}/responses/${id}/email`);
+  }
+
+  getAttachmentUrl(id: number, index: number): string {
+    return `${BASE}/responses/${id}/email/attachments/${index}`;
+  }
+
+  getAttachmentText(id: number, index: number): Observable<string> {
+    return this.http.get(`${BASE}/responses/${id}/email/attachments/${index}`, { responseType: 'text' });
   }
 
   reply(id: number, data: ReplyUpsert): Observable<void> {

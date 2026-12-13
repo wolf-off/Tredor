@@ -4,7 +4,10 @@ public class Response
 {
     public long Id { get; set; }
     public long WorkId { get; set; }
-    public long StudentId { get; set; }
+    public long? StudentId { get; set; }
+    public string? SenderName { get; set; }
+    public string? SenderEmail { get; set; }
+    public string? EmlPath { get; set; }
     public string OriginalEmailRef { get; set; } = default!;
     public string EmailSubject { get; set; } = default!;
     public string NormalizedSubject { get; set; } = default!;

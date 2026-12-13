@@ -6,6 +6,7 @@ export interface PendingResponse {
   preview: string;
   errorStatus: string;
   receivedAt: string;
+  hasStudent: boolean;
 }
 
 export interface PendingSubjectGroup {
@@ -50,4 +51,15 @@ export interface ResponseDetail {
 export interface ReplyUpsert {
   remarks: string;
   notes?: string | null;
+}
+
+export interface EmailAttachment {
+  fileName: string;
+  contentType: string;
+  size: number;
+}
+
+export interface ResponseEmail {
+  text: string;
+  attachments: EmailAttachment[];
 }

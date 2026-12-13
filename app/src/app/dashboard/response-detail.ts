@@ -2,8 +2,15 @@ import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
 import { ResponseService } from '../services/response.service';
-import { ResponseDetail } from '../models/response';
+import { ResponseDetail, ResponseEmail } from '../models/response';
+
+interface AttachmentModal {
+  fileName: string;
+  contentType: string;
+  url: string;
+}
 
 @Component({
   selector: 'app-response-detail',
@@ -15,11 +22,16 @@ export class ResponseDetailComponent implements OnInit {
   private readonly service = inject(ResponseService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly sanitizer = inject(DomSanitizer);
 
   response: ResponseDetail | null = null;
+  email: ResponseEmail | null = null;
   loading = true;
   saving = false;
   error: string | null = null;
+
+  attachmentModal: AttachmentModal | null = null;
+  attachmentText: string | null = null;
 
   form = new FormGroup({
     remarks: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -40,6 +52,69 @@ export class ResponseDetailComponent implements OnInit {
         this.loading = false;
       }
     });
+
+    this.service.getEmail(id).subscribe({
+      next: (e) => {
+        this.email = e;
+      },
+      error: () => {
+        this.email = null;
+      }
+    });
+  }
+
+  openAttachment(index: number): void {
+    if (!this.response || !this.email) {
+      return;
+    }
+
+    const attachment = this.email.attachments[index];
+    if (!attachment) {
+      return;
+    }
+
+    const url = this.service.getAttachmentUrl(this.response.id, index);
+    this.attachmentModal = { fileName: attachment.fileName, contentType: attachment.contentType, url };
+    this.attachmentText = null;
+
+    if (this.isText(attachment.contentType)) {
+      this.service.getAttachmentText(this.response.id, index).subscribe({
+        next: (text) => {
+          this.attachmentText = text;
+        },
+        error: () => {
+          this.attachmentText = 'Не удалось загрузить содержимое.';
+        }
+      });
+    }
+  }
+
+  closeAttachment(): void {
+    this.attachmentModal = null;
+    this.attachmentText = null;
+  }
+
+  isImage(contentType: string): boolean {
+    return contentType.startsWith('image/');
+  }
+
+  isPdf(contentType: string): boolean {
+    return contentType === 'application/pdf';
+  }
+
+  isText(contentType: string): boolean {
+    return contentType.startsWith('text/')
+      || contentType.includes('json')
+      || contentType.includes('xml')
+      || contentType.includes('javascript');
+  }
+
+  imageUrl(url: string): SafeUrl {
+    return this.sanitizer.bypassSecurityTrustUrl(url);
+  }
+
+  resourceUrl(url: string): SafeResourceUrl {
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }
 
   submit(): void {

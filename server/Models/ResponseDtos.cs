@@ -9,7 +9,8 @@ public record PendingResponseDto(
     string? StudentName,
     string Preview,
     string ErrorStatus,
-    DateTimeOffset ReceivedAt);
+    DateTimeOffset ReceivedAt,
+    bool HasStudent);
 
 public record PendingSubjectGroupDto(
     long SubjectId,
@@ -46,6 +47,10 @@ public record ResponseDetailDto(
     string? SendingError,
     SendStatus SendStatus,
     List<ArtifactDto> Artifacts);
+
+public record EmailAttachmentDto(string FileName, string ContentType, long Size);
+
+public record ResponseEmailDto(string Text, List<EmailAttachmentDto> Attachments);
 
 public class ReplyDto
 {

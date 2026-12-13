@@ -1,5 +1,7 @@
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MimeKit;
 using SubjectApi.Data;
 using SubjectApi.Models;
 
@@ -7,7 +9,7 @@ namespace SubjectApi.Controllers;
 
 [ApiController]
 [Route("api")]
-public class ResponsesController(AppDbContext db) : ControllerBase
+public class ResponsesController(AppDbContext db, IWebHostEnvironment env) : ControllerBase
 {
     [HttpGet("dashboard")]
     public async Task<ActionResult<IEnumerable<PendingSubjectGroupDto>>> Dashboard()
@@ -44,10 +46,11 @@ public class ResponsesController(AppDbContext db) : ControllerBase
                     r.Id,
                     g.Key.SubjectId,
                     g.Key.SubjectName,
-                    r.Student!.FullName,
+                    r.Student?.FullName ?? r.SenderName ?? r.SenderEmail,
                     previewByResponse.TryGetValue(r.Id, out var p) ? p : r.EmailSubject,
                     ErrorStatus(r.SendStatus, r.ParseError, r.FormationError, r.SendingError),
-                    r.ReceivedAt)).ToList()))
+                    r.ReceivedAt,
+                    r.Student != null)).ToList()))
             .ToList();
 
         return Ok(groups);
@@ -68,8 +71,8 @@ public class ResponsesController(AppDbContext db) : ControllerBase
 
         var dto = new ResponseDetailDto(
             response.Id,
-            response.Student!.FullName,
-            response.Student.Email,
+            response.Student?.FullName ?? response.SenderName,
+            response.Student?.Email ?? response.SenderEmail,
             response.EmailSubject,
             response.ReceivedAt,
             response.Remarks,
@@ -96,6 +99,85 @@ public class ResponsesController(AppDbContext db) : ControllerBase
                 a.ParseError)).ToList());
 
         return Ok(dto);
+    }
+
+    [HttpGet("responses/{id:long}/email")]
+    public async Task<ActionResult<ResponseEmailDto>> GetEmail(long id)
+    {
+        var response = await db.Responses.FindAsync(id);
+        if (response is null || string.IsNullOrEmpty(response.EmlPath))
+        {
+            return NotFound();
+        }
+
+        var fullPath = Path.GetFullPath(Path.Combine(WorksBaseDir(), response.EmlPath.Replace('/', Path.DirectorySeparatorChar)));
+        if (!System.IO.File.Exists(fullPath))
+        {
+            return NotFound();
+        }
+
+        var message = await MimeMessage.LoadAsync(fullPath);
+
+        var text = message.TextBody;
+        if (string.IsNullOrWhiteSpace(text) && !string.IsNullOrWhiteSpace(message.HtmlBody))
+        {
+            text = Regex.Replace(message.HtmlBody, "<[^>]+>", " ")
+                .Replace("&lt;", "<")
+                .Replace("&gt;", ">")
+                .Replace("&nbsp;", " ")
+                .Replace("&amp;", "&");
+        }
+
+        var attachments = message.Attachments
+            .OfType<MimePart>()
+            .Select(p => new EmailAttachmentDto(
+                p.FileName ?? "attachment",
+                p.ContentType.MimeType,
+                ContentLength(p)))
+            .ToList();
+
+        return Ok(new ResponseEmailDto(text ?? string.Empty, attachments));
+    }
+
+    [HttpGet("responses/{id:long}/email/attachments/{index:int}")]
+    public async Task<IActionResult> GetEmailAttachment(long id, int index)
+    {
+        var response = await db.Responses.FindAsync(id);
+        if (response is null || string.IsNullOrEmpty(response.EmlPath))
+        {
+            return NotFound();
+        }
+
+        var fullPath = Path.GetFullPath(Path.Combine(WorksBaseDir(), response.EmlPath.Replace('/', Path.DirectorySeparatorChar)));
+        if (!System.IO.File.Exists(fullPath))
+        {
+            return NotFound();
+        }
+
+        var message = await MimeMessage.LoadAsync(fullPath);
+        var part = message.Attachments.OfType<MimePart>().ElementAtOrDefault(index);
+        if (part is null)
+        {
+            return NotFound();
+        }
+
+        using var content = part.Content?.Open();
+        if (content is null)
+        {
+            return NotFound();
+        }
+
+        var memory = new MemoryStream();
+        await content.CopyToAsync(memory);
+        memory.Position = 0;
+
+        var contentType = part.ContentType.MimeType;
+        if (!string.IsNullOrWhiteSpace(part.ContentType.Charset))
+        {
+            contentType = $"{contentType}; charset={part.ContentType.Charset}";
+        }
+
+        return File(memory, contentType);
     }
 
     [HttpPost("responses/{id:long}/reply")]
@@ -156,5 +238,26 @@ public class ResponsesController(AppDbContext db) : ControllerBase
         }
 
         return string.Empty;
+    }
+
+    private string WorksBaseDir() =>
+        Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "..", "Data", "Works"));
+
+    private static long ContentLength(MimePart part)
+    {
+        try
+        {
+            using var stream = part.Content?.Open();
+            if (stream is null || !stream.CanSeek)
+            {
+                return 0;
+            }
+
+            return stream.Length;
+        }
+        catch
+        {
+            return 0;
+        }
     }
 }

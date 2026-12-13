@@ -26,7 +26,29 @@
       }
     </div>
 
-    <h2>Артефакты</h2>
+    <h2 class="section-header">Письмо</h2>
+    @if (email) {
+      @if (email.text) {
+        <pre class="email-text">{{ email.text }}</pre>
+      }
+      @if (email.attachments.length) {
+        <div class="subject-card">
+          <h3>Вложения</h3>
+          <ul class="attachment-list">
+            @for (a of email.attachments; track $index) {
+              <li class="attachment-item" (click)="openAttachment($index)" title="Открыть вложение">
+                <span>{{ a.fileName }}</span>
+                <span class="muted">{{ a.contentType }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    } @else {
+      <p class="muted">Письмо не сохранено.</p>
+    }
+
+    <h2 class="section-header">Артефакты</h2>
     @for (a of response.artifacts; track a.id) {
       <div class="artifact-card">
         <div class="artifact-header">
@@ -76,3 +98,24 @@
     </form>
   }
 </div>
+
+@if (attachmentModal) {
+  <div class="modal-overlay" (click)="closeAttachment()">
+    <div class="modal attachment-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ attachmentModal.fileName }}</h2>
+        <button class="btn" title="Закрыть" (click)="closeAttachment()">Закрыть</button>
+      </div>
+
+      @if (isImage(attachmentModal.contentType)) {
+        <img class="attachment-preview-image" [src]="imageUrl(attachmentModal.url)" [alt]="attachmentModal.fileName" />
+      } @else if (isPdf(attachmentModal.contentType)) {
+        <iframe class="attachment-preview-pdf" [src]="resourceUrl(attachmentModal.url)" title="PDF"></iframe>
+      } @else if (isText(attachmentModal.contentType)) {
+        <pre class="attachment-preview-text">{{ attachmentText ?? 'Загрузка…' }}</pre>
+      } @else {
+        <p class="muted">Предпросмотр для этого типа файла недоступен.</p>
+      }
+    </div>
+  </div>
+}

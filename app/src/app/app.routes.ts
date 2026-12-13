@@ -13,10 +13,12 @@ import { BlockForm } from './subjects/block-form';
 import { KeyFieldValuesForm } from './subjects/key-field-values-form';
 import { Assignments } from './subjects/assignments';
 import { Attendance } from './subjects/attendance';
+import { SyncPage } from './sync/sync';
 
 export const routes: Routes = [
   { path: '', component: Dashboard },
   { path: 'responses/:id', component: ResponseDetailComponent },
+  { path: 'sync', component: SyncPage },
   { path: 'subjects', component: SubjectList },
   { path: 'subjects/new', component: SubjectForm },
   { path: 'subjects/:id', component: SubjectDetail },

@@ -2,6 +2,13 @@
   <a class="brand" routerLink="/" title="Ответы учеников без ответа преподавателя или с ошибками">Новые сообщения</a>
   <nav class="nav">
     <a routerLink="/subjects" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" title="Список предметов">Предметы</a>
+    <a
+      routerLink="/sync"
+      routerLinkActive="active"
+      [class.syncing]="sync.running()"
+      [attr.title]="sync.running() ? 'Идёт синхронизация' : 'Синхронизация почты'">
+      {{ sync.running() ? 'Идёт синхронизация…' : 'Синхронизация' }}
+    </a>
   </nav>
 </header>
 

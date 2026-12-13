@@ -1,0 +1,79 @@
+<div class="page">
+  <div class="page-header">
+    <h1>Синхронизация</h1>
+    <div class="header-actions">
+      @if (sync.running()) {
+        <span class="sync-running" title="Идёт синхронизация почты">Идёт синхронизация…</span>
+      } @else {
+        <button class="btn btn-primary" title="Запустить синхронизацию почты" (click)="start()">Синхронизировать</button>
+      }
+    </div>
+  </div>
+
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+
+  @if (sync.status(); as status) {
+    @if (status.finishedAt || status.startedAt) {
+      <div class="subject-card">
+        <h2>Результат последней синхронизации</h2>
+        <div class="sync-result">
+          <div class="sync-result-item">
+            <span class="sync-result-value">{{ status.createdCount }}</span>
+            <span class="sync-result-label">создано</span>
+          </div>
+          <div class="sync-result-item">
+            <span class="sync-result-value">{{ status.notCreatedCount }}</span>
+            <span class="sync-result-label">не создано</span>
+          </div>
+          @if (status.finishedAt) {
+            <div class="sync-result-meta">Завершена: {{ status.finishedAt | date: 'medium' }}</div>
+          }
+        </div>
+        @if (status.error) {
+          <div class="alert alert-error sync-error">{{ status.error }}</div>
+        }
+      </div>
+    }
+  }
+
+  <h2 class="group-title">Предметы и задания с включённой синхронизацией</h2>
+
+  @if (loading) {
+    <p>Загрузка…</p>
+  } @else {
+    @for (subject of tree; track subject.id) {
+      <div class="subject-card">
+        <h3>
+          {{ subject.name }}
+          @if (subject.folder) {
+            <span class="badge" title="Папка IMAP">{{ subject.folder }}</span>
+          }
+        </h3>
+        @if (subject.works.length) {
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Задание</th>
+                <th>Ключевое слово</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (work of subject.works; track work.id) {
+                <tr>
+                  <td>{{ work.title }}</td>
+                  <td>{{ work.emailSubjectKeyword }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="muted">Нет заданий с включённой синхронизацией.</p>
+        }
+      </div>
+    } @empty {
+      <p class="empty">Нет предметов с включённой синхронизацией.</p>
+    }
+  }
+</div>
