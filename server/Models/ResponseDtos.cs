@@ -33,6 +33,8 @@ public record ArtifactDto(
     ParseStatus ParseStatus,
     string? ParseError);
 
+public record ResponseKeyFieldDto(long Id, string Name, string? Value);
+
 public record ResponseDetailDto(
     long Id,
     string? StudentName,
@@ -46,6 +48,10 @@ public record ResponseDetailDto(
     string? FormationError,
     string? SendingError,
     SendStatus SendStatus,
+    long WorkId,
+    long SubjectId,
+    string WorkTitle,
+    List<ResponseKeyFieldDto> KeyFields,
     List<ArtifactDto> Artifacts);
 
 public record EmailAttachmentDto(string FileName, string ContentType, long Size);

@@ -32,6 +32,12 @@ export interface ArtifactDto {
   parseError?: string | null;
 }
 
+export interface ResponseKeyField {
+  id: number;
+  name: string;
+  value: string | null;
+}
+
 export interface ResponseDetail {
   id: number;
   studentName: string | null;
@@ -45,6 +51,10 @@ export interface ResponseDetail {
   formationError?: string | null;
   sendingError?: string | null;
   sendStatus: string;
+  workId: number;
+  subjectId: number;
+  workTitle: string;
+  keyFields: ResponseKeyField[];
   artifacts: ArtifactDto[];
 }
 

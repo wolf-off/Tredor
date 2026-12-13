@@ -48,6 +48,32 @@
       <p class="muted">Письмо не сохранено.</p>
     }
 
+    <div class="page-header">
+      <a class="btn" title="Перейти к заданию" [routerLink]="['/subjects', response.subjectId, 'works', response.workId]">
+        Задание: {{ response.workTitle }}
+      </a>
+      <button class="btn btn-primary" title="Запустить обработку ответа">Запустить обработку</button>
+    </div>
+
+    @if (response.keyFields.length) {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Название</th>
+            <th>Назначение</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of response.keyFields; track f.id) {
+            <tr>
+              <td>{{ f.name }}</td>
+              <td>{{ f.value ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
     <h2 class="section-header">Артефакты</h2>
     @for (a of response.artifacts; track a.id) {
       <div class="artifact-card">

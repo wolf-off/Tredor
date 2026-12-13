@@ -61,6 +61,7 @@ public class ResponsesController(AppDbContext db, IWebHostEnvironment env) : Con
     {
         var response = await db.Responses
             .Include(r => r.Student)
+            .Include(r => r.Work)
             .Include(r => r.Artifacts).ThenInclude(a => a.RequiredBlock)
             .FirstOrDefaultAsync(r => r.Id == id);
 
@@ -68,6 +69,24 @@ public class ResponsesController(AppDbContext db, IWebHostEnvironment env) : Con
         {
             return NotFound();
         }
+
+        var keyFields = await db.WorkKeyFields
+            .Where(f => f.WorkId == response.WorkId)
+            .OrderBy(f => f.SortOrder).ThenBy(f => f.Id)
+            .ToListAsync();
+
+        var valueByFieldId = response.StudentId is null
+            ? new Dictionary<long, string>()
+            : await db.WorkKeyFieldValues
+                .Where(v => v.WorkId == response.WorkId && v.StudentId == response.StudentId)
+                .ToDictionaryAsync(v => v.KeyFieldId, v => v.Value);
+
+        var keyFieldDtos = keyFields
+            .Select(f => new ResponseKeyFieldDto(
+                f.Id,
+                f.Name,
+                valueByFieldId.TryGetValue(f.Id, out var value) ? value : null))
+            .ToList();
 
         var dto = new ResponseDetailDto(
             response.Id,
@@ -82,6 +101,10 @@ public class ResponsesController(AppDbContext db, IWebHostEnvironment env) : Con
             response.FormationError,
             response.SendingError,
             response.SendStatus,
+            response.WorkId,
+            response.Work!.SubjectId,
+            response.Work.Title,
+            keyFieldDtos,
             response.Artifacts.Select(a => new ArtifactDto(
                 a.Id,
                 a.RequiredBlock?.Name ?? string.Empty,
