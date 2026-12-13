@@ -34,7 +34,11 @@ export class AttendanceService {
     return this.http.put<void>(`${BASE}/subjects/${subjectId}/attendance/days/${dayId}/records/${studentId}`, { present });
   }
 
-  importAttendance(subjectId: number, text: string, day: string | null): Observable<AttendanceImportResult> {
-    return this.http.post<AttendanceImportResult>(`${BASE}/subjects/${subjectId}/attendance/import`, { text, day });
+  importAttendance(subjectId: number, text: string, day: string | null, photoBase64: string | null): Observable<AttendanceImportResult> {
+    return this.http.post<AttendanceImportResult>(`${BASE}/subjects/${subjectId}/attendance/import`, { text, day, photoBase64 });
+  }
+
+  recognize(subjectId: number, photoBase64: string): Observable<{ lines: string[] }> {
+    return this.http.post<{ lines: string[] }>(`${BASE}/subjects/${subjectId}/attendance/recognize`, { photoBase64 });
   }
 }

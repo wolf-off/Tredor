@@ -214,6 +214,17 @@ h1 {
   margin-left: 0.5rem;
 }
 
+.sync-flag {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #ccfbf1;
+  color: #0f766e;
+  font-size: 0.75rem;
+  margin-left: 0.4rem;
+  white-space: nowrap;
+}
+
 .muted {
   color: #64748b;
   margin: 0.5rem 0 0;
@@ -322,8 +333,9 @@ h2 {
   inset: 0;
   background: rgba(15, 23, 42, 0.45);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  overflow-y: auto;
   z-index: 1000;
   padding: 1rem;
 }
@@ -334,6 +346,7 @@ h2 {
   padding: 1.5rem;
   width: 100%;
   max-width: 560px;
+  margin: auto 0;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 

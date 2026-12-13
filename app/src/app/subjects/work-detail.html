@@ -15,7 +15,12 @@
         <span class="badge">{{ work.type }}</span>
       </h1>
       <p class="muted">Срок: {{ work.dueAt }}</p>
-      <p><strong>Ключевое слово письма:</strong> {{ work.emailSubjectKeyword }}</p>
+      <p>
+        <strong>Ключевое слово письма:</strong> {{ work.emailSubjectKeyword }}
+        @if (work.sync) {
+          <span class="sync-flag" title="Синхронизация">Синхронизация</span>
+        }
+      </p>
       @if (work.statement) {
         <p><strong>Постановка:</strong></p>
         <div class="scroll-box">{{ work.statement }}</div>

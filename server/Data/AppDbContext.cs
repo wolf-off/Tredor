@@ -29,8 +29,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(x => x.Name)
                 .HasColumnName("name")
                 .IsRequired();
-            entity.Property(x => x.Code)
-                .HasColumnName("code");
+            entity.Property(x => x.Folder)
+                .HasColumnName("folder");
+            entity.Property(x => x.Sync)
+                .HasColumnName("sync");
             entity.Property(x => x.Description)
                 .HasColumnName("description");
             entity.Property(x => x.CreatedAt)
@@ -112,6 +114,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(x => x.EmailSubjectKeyword)
                 .HasColumnName("email_subject_keyword")
                 .IsRequired();
+            entity.Property(x => x.Sync)
+                .HasColumnName("sync");
             entity.Property(x => x.Description)
                 .HasColumnName("description");
             entity.Property(x => x.CreatedAt)
@@ -307,6 +311,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(x => x.Day)
                 .HasColumnName("day")
                 .HasColumnType("date");
+            entity.Property(x => x.PhotoPath)
+                .HasColumnName("photo_path");
             entity.Property(x => x.CreatedAt)
                 .HasColumnName("created_at")
                 .HasDefaultValueSql("now()")

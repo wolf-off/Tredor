@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS attendance_day (
     id         BIGSERIAL   PRIMARY KEY,
     subject_id BIGINT      NOT NULL REFERENCES subject(id) ON DELETE CASCADE,
     day        DATE        NOT NULL,
+    photo_path TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT uq_attendance_day UNIQUE (subject_id, day)
 );

@@ -15,8 +15,11 @@
     <div class="subject-card">
       <h1>
         {{ subject.name }}
-        @if (subject.code) {
-          <span class="badge">{{ subject.code }}</span>
+        @if (subject.folder) {
+          <span class="badge">{{ subject.folder }}</span>
+        }
+        @if (subject.sync) {
+          <span class="sync-flag" title="Синхронизация">Синхронизация</span>
         }
       </h1>
       @if (subject.description) {
@@ -47,7 +50,12 @@
           <td>{{ w.id }}</td>
           <td>{{ w.type }}</td>
           <td>{{ w.title }}</td>
-          <td>{{ w.emailSubjectKeyword }}</td>
+          <td>
+            {{ w.emailSubjectKeyword }}
+            @if (w.sync) {
+              <span class="sync-flag" title="Синхронизация">Синхронизация</span>
+            }
+          </td>
           <td>{{ w.dueAt }}</td>
           <td class="actions">
             <a class="btn" [routerLink]="['/subjects', subjectId, 'works', w.id]">Открыть</a>

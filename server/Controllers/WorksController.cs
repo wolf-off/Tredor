@@ -42,6 +42,7 @@ public class WorksController(AppDbContext db) : ControllerBase
             HowToCheck = dto.HowToCheck,
             DueAt = dto.DueAt,
             EmailSubjectKeyword = dto.EmailSubjectKeyword.Trim(),
+            Sync = dto.Sync,
             Description = dto.Description
         };
 
@@ -78,6 +79,7 @@ public class WorksController(AppDbContext db) : ControllerBase
         work.HowToCheck = dto.HowToCheck;
         work.DueAt = dto.DueAt;
         work.EmailSubjectKeyword = dto.EmailSubjectKeyword.Trim();
+        work.Sync = dto.Sync;
         work.Description = dto.Description;
 
         await db.SaveChangesAsync();
@@ -101,5 +103,5 @@ public class WorksController(AppDbContext db) : ControllerBase
     }
 
     private static WorkDto ToDto(Work w) =>
-        new(w.Id, w.SubjectId, w.Type, w.Title, w.Statement, w.HowToCheck, w.DueAt, w.EmailSubjectKeyword, w.Description, w.CreatedAt);
+        new(w.Id, w.SubjectId, w.Type, w.Title, w.Statement, w.HowToCheck, w.DueAt, w.EmailSubjectKeyword, w.Sync, w.Description, w.CreatedAt);
 }

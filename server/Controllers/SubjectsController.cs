@@ -38,7 +38,8 @@ public class SubjectsController(AppDbContext db) : ControllerBase
         var subject = new Subject
         {
             Name = dto.Name,
-            Code = dto.Code,
+            Folder = dto.Folder,
+            Sync = dto.Sync,
             Description = dto.Description
         };
 
@@ -58,7 +59,8 @@ public class SubjectsController(AppDbContext db) : ControllerBase
         }
 
         subject.Name = dto.Name;
-        subject.Code = dto.Code;
+        subject.Folder = dto.Folder;
+        subject.Sync = dto.Sync;
         subject.Description = dto.Description;
 
         await db.SaveChangesAsync();
@@ -82,5 +84,5 @@ public class SubjectsController(AppDbContext db) : ControllerBase
     }
 
     private static SubjectDto ToDto(Subject s) =>
-        new(s.Id, s.Name, s.Code, s.Description, s.CreatedAt);
+        new(s.Id, s.Name, s.Folder, s.Sync, s.Description, s.CreatedAt);
 }

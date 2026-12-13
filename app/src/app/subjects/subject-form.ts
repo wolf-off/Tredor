@@ -24,7 +24,8 @@ export class SubjectForm implements OnInit {
 
   form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    code: new FormControl(''),
+    folder: new FormControl(''),
+    sync: new FormControl<boolean>(false, { nonNullable: true }),
     description: new FormControl('')
   });
 
@@ -42,7 +43,8 @@ export class SubjectForm implements OnInit {
       next: (item) => {
         this.form.patchValue({
           name: item.name,
-          code: item.code ?? '',
+          folder: item.folder ?? '',
+          sync: item.sync ?? false,
           description: item.description ?? ''
         });
         this.loading = false;
@@ -62,7 +64,8 @@ export class SubjectForm implements OnInit {
     const value = this.form.value;
     const payload: SubjectUpsert = {
       name: (value.name ?? '').trim(),
-      code: value.code?.trim() || null,
+      folder: value.folder?.trim() || null,
+      sync: value.sync ?? false,
       description: value.description?.trim() || null
     };
 

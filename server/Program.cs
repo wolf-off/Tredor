@@ -9,6 +9,7 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
+builder.Services.AddHttpClient();
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=postgres";
@@ -52,10 +53,36 @@ using (var scope = app.Services.CreateScope())
         CREATE TABLE IF NOT EXISTS subject (
             id          BIGSERIAL   PRIMARY KEY,
             name        TEXT        NOT NULL,
-            code        TEXT,
+            folder      TEXT,
+            sync        BOOLEAN     NOT NULL DEFAULT FALSE,
             description TEXT,
             created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
         );
+
+        DO $$
+        BEGIN
+            IF EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'subject' AND column_name = 'code'
+            ) AND NOT EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'subject' AND column_name = 'folder'
+            ) THEN
+                ALTER TABLE subject RENAME COLUMN code TO folder;
+            END IF;
+        END
+        $$;
+
+        DO $$
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'subject' AND column_name = 'sync'
+            ) THEN
+                ALTER TABLE subject ADD COLUMN sync BOOLEAN NOT NULL DEFAULT FALSE;
+            END IF;
+        END
+        $$;
 
         CREATE TABLE IF NOT EXISTS student (
             id          BIGSERIAL   PRIMARY KEY,
@@ -123,6 +150,7 @@ using (var scope = app.Services.CreateScope())
             how_to_check          TEXT           NOT NULL,
             due_at                DATE           NOT NULL,
             email_subject_keyword TEXT           NOT NULL,
+            sync                  BOOLEAN        NOT NULL DEFAULT FALSE,
             description           TEXT,
             created_at            TIMESTAMPTZ    NOT NULL DEFAULT now()
         );
@@ -135,6 +163,17 @@ using (var scope = app.Services.CreateScope())
                   AND data_type <> 'date'
             ) THEN
                 ALTER TABLE work ALTER COLUMN due_at TYPE date USING due_at::date;
+            END IF;
+        END
+        $$;
+
+        DO $$
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'work' AND column_name = 'sync'
+            ) THEN
+                ALTER TABLE work ADD COLUMN sync BOOLEAN NOT NULL DEFAULT FALSE;
             END IF;
         END
         $$;
@@ -268,9 +307,21 @@ using (var scope = app.Services.CreateScope())
             id         BIGSERIAL   PRIMARY KEY,
             subject_id BIGINT      NOT NULL REFERENCES subject(id) ON DELETE CASCADE,
             day        DATE        NOT NULL,
+            photo_path TEXT,
             created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
             CONSTRAINT uq_attendance_day UNIQUE (subject_id, day)
         );
+
+        DO $$
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'attendance_day' AND column_name = 'photo_path'
+            ) THEN
+                ALTER TABLE attendance_day ADD COLUMN photo_path TEXT;
+            END IF;
+        END
+        $$;
 
         CREATE INDEX IF NOT EXISTS idx_attendance_day_subject ON attendance_day(subject_id);
 

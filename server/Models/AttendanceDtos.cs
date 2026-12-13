@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SubjectApi.Models;
 
-public record AttendanceDayDto(long Id, DateOnly Day);
+public record AttendanceDayDto(long Id, DateOnly Day, bool HasPhoto);
 
 public record AttendanceStudentDto(long StudentId, string? FullName, string? Email);
 
@@ -37,6 +37,8 @@ public class ImportAttendanceDto
     public string Text { get; set; } = default!;
 
     public DateOnly? Day { get; set; }
+
+    public string? PhotoBase64 { get; set; }
 }
 
 public record AttendanceImportResultDto(
@@ -45,3 +47,11 @@ public record AttendanceImportResultDto(
     int Present,
     int Absent,
     List<string> Errors);
+
+public class RecognizeAttendanceDto
+{
+    [Required]
+    public string PhotoBase64 { get; set; } = default!;
+}
+
+public record AttendanceRecognizeResultDto(List<string> Lines);

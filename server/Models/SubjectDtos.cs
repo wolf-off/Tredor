@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SubjectApi.Models;
 
-public record SubjectDto(long Id, string Name, string? Code, string? Description, DateTimeOffset CreatedAt);
+public record SubjectDto(long Id, string Name, string? Folder, bool Sync, string? Description, DateTimeOffset CreatedAt);
 
 public class SubjectUpsertDto
 {
@@ -11,7 +11,9 @@ public class SubjectUpsertDto
     public string Name { get; set; } = default!;
 
     [StringLength(100)]
-    public string? Code { get; set; }
+    public string? Folder { get; set; }
+
+    public bool Sync { get; set; }
 
     public string? Description { get; set; }
 }

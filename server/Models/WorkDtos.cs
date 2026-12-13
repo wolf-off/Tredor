@@ -11,6 +11,7 @@ public record WorkDto(
     string HowToCheck,
     DateOnly DueAt,
     string EmailSubjectKeyword,
+    bool Sync,
     string? Description,
     DateTimeOffset CreatedAt);
 
@@ -34,6 +35,8 @@ public class WorkUpsertDto
     [Required(AllowEmptyStrings = false)]
     [StringLength(500)]
     public string EmailSubjectKeyword { get; set; } = default!;
+
+    public bool Sync { get; set; }
 
     public string? Description { get; set; }
 }

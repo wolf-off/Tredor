@@ -43,7 +43,8 @@ CREATE TYPE send_status_enum     AS ENUM ('not_sent', 'sent', 'failed');
 CREATE TABLE subject (
     id          BIGSERIAL   PRIMARY KEY,
     name        TEXT        NOT NULL,
-    code        TEXT,
+    folder      TEXT,
+    sync        BOOLEAN     NOT NULL DEFAULT FALSE,
     description TEXT,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -84,6 +85,7 @@ CREATE TABLE work (
     how_to_check          TEXT           NOT NULL,   -- как проверять
     due_at                DATE           NOT NULL,   -- срок сдачи (обязателен; считается до 23:59:59 этого дня)
     email_subject_keyword TEXT           NOT NULL,   -- ключевое слово темы письма
+    sync                  BOOLEAN        NOT NULL DEFAULT FALSE,
     description           TEXT,
     created_at            TIMESTAMPTZ    NOT NULL DEFAULT now()
 );
@@ -285,6 +287,7 @@ CREATE TABLE attendance_day (
     id         BIGSERIAL   PRIMARY KEY,
     subject_id BIGINT      NOT NULL REFERENCES subject(id) ON DELETE CASCADE,
     day        DATE        NOT NULL,
+    photo_path TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT uq_attendance_day UNIQUE (subject_id, day)
 );
@@ -307,6 +310,8 @@ CREATE INDEX idx_attendance_record_student ON attendance_record(student_id);
 -- Комментарии
 -- ------------------------------------------------------------
 COMMENT ON TABLE  subject  IS 'Справочник предметов/курсов';
+COMMENT ON COLUMN subject.folder IS 'Папка (каталог) для файлов предмета';
+COMMENT ON COLUMN subject.sync   IS 'Флаг синхронизации предмета';
 COMMENT ON TABLE  student  IS 'Справочник учеников (глобальный)';
 COMMENT ON TABLE  enrollment IS 'Список учеников на курсе; без зачисления работу получить нельзя';
 
@@ -315,6 +320,7 @@ COMMENT ON COLUMN work.statement             IS 'Постановка: един�
 COMMENT ON COLUMN work.how_to_check          IS 'Методика/критерии проверки';
 COMMENT ON COLUMN work.due_at                IS 'Срок сдачи (обязателен)';
 COMMENT ON COLUMN work.email_subject_keyword IS 'Ключевое слово: если тема письма содержит его — письмо относится к работе';
+COMMENT ON COLUMN work.sync IS 'Флаг синхронизации задания';
 
 COMMENT ON TABLE  work_key_field        IS 'Определения плейсхолдеров (опционально; без них задание одно на всех)';
 COMMENT ON TABLE  work_key_field_value  IS 'Значения плейсхолдеров для конкретного ученика';
@@ -343,6 +349,7 @@ COMMENT ON COLUMN response_artifact.parse_error       IS 'Текст ошибк�
 
 COMMENT ON TABLE  attendance_day IS 'День, за который фиксируется посещаемость по предмету';
 COMMENT ON COLUMN attendance_day.day IS 'Дата дня (уникальна в рамках предмета)';
+COMMENT ON COLUMN attendance_day.photo_path IS 'Относительный путь к JPEG-фото дня (если прикреплено при импорте)';
 
 COMMENT ON TABLE  attendance_record IS 'Отметка о посещаемости ученика в конкретный день';
 COMMENT ON COLUMN attendance_record.present IS 'TRUE — присутствовал (+), FALSE — отсутствовал (−)';

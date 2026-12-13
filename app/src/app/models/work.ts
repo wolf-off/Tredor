@@ -9,6 +9,7 @@ export interface WorkItem {
   howToCheck: string;
   dueAt: string;
   emailSubjectKeyword: string;
+  sync?: boolean;
   description?: string | null;
   createdAt: string;
 }
@@ -20,5 +21,6 @@ export interface WorkUpsert {
   howToCheck: string;
   dueAt: string;
   emailSubjectKeyword: string;
+  sync?: boolean;
   description?: string | null;
 }

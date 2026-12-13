@@ -30,6 +30,7 @@ export class WorkForm implements OnInit {
     howToCheck: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     dueAt: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     emailSubjectKeyword: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    sync: new FormControl<boolean>(false, { nonNullable: true }),
     description: new FormControl('')
   });
 
@@ -54,6 +55,7 @@ export class WorkForm implements OnInit {
           howToCheck: w.howToCheck,
           dueAt: w.dueAt,
           emailSubjectKeyword: w.emailSubjectKeyword,
+          sync: w.sync ?? false,
           description: w.description ?? ''
         });
         this.loading = false;
@@ -78,6 +80,7 @@ export class WorkForm implements OnInit {
       howToCheck: value.howToCheck ?? '',
       dueAt: value.dueAt ?? '',
       emailSubjectKeyword: (value.emailSubjectKeyword ?? '').trim(),
+      sync: value.sync ?? false,
       description: value.description?.trim() || null
     };
 

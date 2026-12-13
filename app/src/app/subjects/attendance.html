@@ -26,14 +26,37 @@
         <table class="table attendance-table">
           <thead>
             <tr>
+              <th class="percent-col">%</th>
               <th class="student-col">Ученик</th>
               @for (d of days; track d.id) {
                 <th class="day-col">
                   <div class="day-header">
-                    <span title="Дата дня">{{ formatDay(d.day) }}</span>
+                    <div class="day-date">
+                      <span title="Дата дня">{{ formatDay(d.day) }}</span>
+                    </div>
                     <div class="day-actions">
-                      <button class="btn btn-sm" title="Изменить день" (click)="openEditDay(d)">Изменить</button>
-                      <button class="btn btn-sm btn-danger" title="Удалить день" (click)="deleteDay(d)">Удалить</button>
+                      @if (d.hasPhoto) {
+                        <button class="icon-btn photo" title="Показать фото" (click)="openPhoto(d)">
+                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                            <circle cx="8.5" cy="9.5" r="1.5"></circle>
+                            <path d="M21 15l-5-5L5 21"></path>
+                          </svg>
+                        </button>
+                      }
+                      <button class="icon-btn" title="Изменить день" (click)="openEditDay(d)">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 20h9"></path>
+                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                      </button>
+                      <button class="icon-btn danger" title="Удалить день" (click)="deleteDay(d)">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M3 6h18"></path>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                      </button>
                     </div>
                   </div>
                 </th>
@@ -43,6 +66,7 @@
           <tbody>
             @for (s of students; track s.studentId) {
               <tr>
+                <td [class]="'percent-col ' + percentClass(s.studentId)">{{ attendancePercent(s.studentId) }}</td>
                 <td class="student-col">{{ displayName(s) }}</td>
                 @for (d of days; track d.id) {
                   <td class="day-col">
@@ -58,7 +82,7 @@
               </tr>
             } @empty {
               <tr>
-                <td colspan="1" class="empty">Нет зачисленных учеников.</td>
+                <td [attr.colspan]="days.length + 2" class="empty">Нет зачисленных учеников.</td>
               </tr>
             }
           </tbody>
@@ -105,19 +129,53 @@
     <div class="modal-overlay" (click)="showImport = false">
       <div class="modal" (click)="$event.stopPropagation()">
         <h2>Импорт посещаемости</h2>
-        <p class="muted">
-          Каждая строка — один присутствовавший студент. Части имени могут идти в другом
-          порядке или частично отсутствовать, но имя должно однозначно определять одного
-          зачисленного студента. Если хотя бы одна строка не определена, импорт не выполняется.
-        </p>
+        <p class="muted">Каждая строка — один присутствовавший студент; имя должно определять его однозначно, иначе импорт не выполняется.</p>
         <label class="import-day-field">
           Дата
           <input type="date" [(ngModel)]="importDay">
         </label>
-        <textarea class="import-textarea" rows="10" [(ngModel)]="importText" placeholder="Иванов Иван&#10;Петров Пётр"></textarea>
+        <div class="import-photo-field">
+          <span class="import-photo-label">Фото (JPEG)</span>
+          <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple (change)="onPhotosSelected($event)" [disabled]="recognizing">
+          @for (photo of importPhotos; track photo.id) {
+            <div class="import-photo-item">
+              <div class="import-photo-preview-wrap">
+                <img class="import-preview" [src]="photo.previewUrl" alt="Предпросмотр фото">
+                <button class="icon-btn danger import-photo-remove" title="Удалить фото" (click)="removePhoto(photo.id)">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"></path>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+              <div class="import-photo-meta">
+                <span class="muted">{{ photo.name }}</span>
+                @if (photo.recognizing) {
+                  <span class="muted">Распознавание…</span>
+                } @else if (photo.note) {
+                  <span class="muted">{{ photo.note }}</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        <textarea class="import-textarea" rows="10" [(ngModel)]="importText" [disabled]="importPhotos.length > 0" placeholder="Иванов Иван&#10;Петров Пётр"></textarea>
         <div class="modal-actions">
           <button class="btn" (click)="showImport = false">Отмена</button>
           <button class="btn btn-primary" (click)="importAttendance()" [disabled]="importing || !importText.trim()">Импортировать</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (showPhotoModal) {
+    <div class="modal-overlay" (click)="closePhoto()">
+      <div class="modal photo-modal" (click)="$event.stopPropagation()">
+        <h2>Фото — {{ photoDayLabel }}</h2>
+        <img class="photo-preview" [src]="photoUrl" alt="Фото дня">
+        <div class="modal-actions">
+          <button class="btn" (click)="closePhoto()">Закрыть</button>
         </div>
       </div>
     </div>

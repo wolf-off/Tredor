@@ -10,7 +10,8 @@ Content-Type: application/json
 
 {
   "name": "Mathematics",
-  "code": "MATH101",
+  "folder": "MATH101",
+  "sync": false,
   "description": "Introduction to mathematics"
 }
 
@@ -21,7 +22,8 @@ Content-Type: application/json
 
 {
   "name": "Mathematics",
-  "code": "MATH101",
+  "folder": "MATH101",
+  "sync": false,
   "description": "Updated description"
 }
 

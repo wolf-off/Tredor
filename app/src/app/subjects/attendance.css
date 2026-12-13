@@ -1,44 +1,119 @@
 .attendance-scroll {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: calc(100vh - 12rem);
+}
+
+.attendance-table th,
+.attendance-table td {
+  padding: 0.1rem 0.3rem;
+}
+
+.attendance-table .percent-col {
+  text-align: right;
+  white-space: nowrap;
+  min-width: 2.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.percent-zero {
+  color: #800020;
+}
+
+.percent-red {
+  color: #dc2626;
+}
+
+.percent-orange {
+  color: #ea580c;
+}
+
+.percent-yellow {
+  color: #ca8a04;
+}
+
+.percent-green {
+  color: #16a34a;
 }
 
 .attendance-table .student-col {
   white-space: nowrap;
-  min-width: 12rem;
+  min-width: 9rem;
+  font-size: 0.85rem;
 }
 
 .attendance-table .day-col {
   text-align: center;
-  min-width: 7rem;
+  min-width: 3.25rem;
 }
 
 .day-header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.15rem;
+}
+
+.day-date {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 .day-actions {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.15rem;
 }
 
-.btn-sm {
-  padding: 0.15rem 0.45rem;
-  font-size: 0.75rem;
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 1px solid #cbd2d9;
+  border-radius: 4px;
+  background: #fff;
+  color: #1f2933;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: #eef1f4;
+}
+
+.icon-btn.photo {
+  color: #2563eb;
+  border-color: #bfdbfe;
+}
+
+.icon-btn.photo:hover {
+  background: #eff6ff;
+}
+
+.icon-btn.danger {
+  color: #e11d48;
+  border-color: #fecdd3;
+}
+
+.icon-btn.danger:hover {
+  background: #e11d48;
+  color: #fff;
 }
 
 .cell {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 6px;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 4px;
   border: 1px solid #cbd2d9;
   background: #fff;
-  font-size: 1.15rem;
+  font-size: 0.95rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -68,6 +143,71 @@
   border: 1px solid #cbd2d9;
   border-radius: 6px;
   font: inherit;
+}
+
+.import-photo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.import-photo-label {
+  font-weight: 500;
+}
+
+.import-photo-field input {
+  font: inherit;
+}
+
+.import-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 20rem;
+  object-fit: contain;
+  margin-top: 0.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.import-photo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  margin-top: 0.5rem;
+}
+
+.import-photo-preview-wrap {
+  position: relative;
+}
+
+.import-photo-remove {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.import-photo-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.8rem;
+}
+
+.photo-modal {
+  max-width: 90vw;
+}
+
+.photo-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  margin: 0 auto;
+  border-radius: 6px;
 }
 
 .modal-students {

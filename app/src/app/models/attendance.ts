@@ -1,6 +1,7 @@
 export interface AttendanceDay {
   id: number;
   day: string;
+  hasPhoto: boolean;
 }
 
 export interface AttendanceStudent {

@@ -10,6 +10,7 @@ public class Work
     public string HowToCheck { get; set; } = default!;
     public DateOnly DueAt { get; set; }
     public string EmailSubjectKeyword { get; set; } = default!;
+    public bool Sync { get; set; }
     public string? Description { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
 
