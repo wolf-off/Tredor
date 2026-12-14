@@ -263,7 +263,9 @@ public class ResponsesController(
                 .Select((p, i) => new EmailAttachmentDto(p.FileName ?? "attachment", p.ContentType.MimeType, ContentLength(p)))
                 .ToList();
 
-        var context = BuildContext(response.Work!, text, attachments, id);
+        var keyFieldValues = await LoadKeyFieldValuesAsync(response.WorkId, response.StudentId);
+
+        var context = BuildContext(response.Work!, text, attachments, id, keyFieldValues);
 
         string? answer;
         try
@@ -459,16 +461,24 @@ public class ResponsesController(
         return text ?? string.Empty;
     }
 
-    private static string BuildContext(Work work, string emailText, List<EmailAttachmentDto> attachments, long responseId)
+    private static string BuildContext(
+        Work work,
+        string emailText,
+        List<EmailAttachmentDto> attachments,
+        long responseId,
+        Dictionary<string, string> keyFieldValues)
     {
         var sb = new StringBuilder();
 
+        var statement = ApplyKeyFieldValues(work.Statement, keyFieldValues);
+        var howToCheck = ApplyKeyFieldValues(work.HowToCheck, keyFieldValues);
+
         sb.AppendLine("Задание (постановка):");
-        sb.AppendLine(string.IsNullOrWhiteSpace(work.Statement) ? "(не задано)" : work.Statement);
+        sb.AppendLine(string.IsNullOrWhiteSpace(statement) ? "(не задано)" : statement);
         sb.AppendLine();
 
         sb.AppendLine("Инструкция для проверки:");
-        sb.AppendLine(string.IsNullOrWhiteSpace(work.HowToCheck) ? "(не задана)" : work.HowToCheck);
+        sb.AppendLine(string.IsNullOrWhiteSpace(howToCheck) ? "(не задана)" : howToCheck);
         sb.AppendLine();
 
         sb.AppendLine("Ответ ученика:");
@@ -493,6 +503,48 @@ public class ResponsesController(
         sb.AppendLine("Если для проверки нужен текст файла, вызови инструмент get_attachment_text с параметрами response_id и attachment_index (номер файла из списка).");
 
         return sb.ToString();
+    }
+
+    private async Task<Dictionary<string, string>> LoadKeyFieldValuesAsync(long workId, long? studentId)
+    {
+        var result = new Dictionary<string, string>();
+
+        if (studentId is null)
+        {
+            return result;
+        }
+
+        var keyFields = await db.WorkKeyFields
+            .Where(f => f.WorkId == workId)
+            .ToListAsync();
+
+        var values = await db.WorkKeyFieldValues
+            .Where(v => v.WorkId == workId && v.StudentId == studentId)
+            .ToDictionaryAsync(v => v.KeyFieldId, v => v.Value);
+
+        foreach (var field in keyFields)
+        {
+            if (values.TryGetValue(field.Id, out var value))
+            {
+                result[field.Name] = value;
+            }
+        }
+
+        return result;
+    }
+
+    private static string ApplyKeyFieldValues(string? text, Dictionary<string, string> values)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return text ?? string.Empty;
+        }
+
+        return Regex.Replace(text, @"\{\{\s*([^{}]+)\s*\}\}", match =>
+        {
+            var name = match.Groups[1].Value.Trim();
+            return values.TryGetValue(name, out var value) ? value : match.Value;
+        });
     }
 
     private static readonly JsonSerializerOptions LogJsonOptions = new()

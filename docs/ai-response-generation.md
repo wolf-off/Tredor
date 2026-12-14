@@ -39,7 +39,11 @@
 
 1. `Process` загружает `response` + `work` (постановка, инструкция).
 2. Собирается контекст `BuildContext`: постановка, инструкция, текст письма,
-   список вложений (имя/тип/индекс) и `response_id`.
+   список вложений (имя/тип/индекс) и `response_id`. Перед отправкой в постановку
+   и инструкцию подставляются значения параметров ученика: места вставки
+   обозначаются `{{имя_параметра}}` (имя из `work_key_field.name`), значение
+   берётся из `work_key_field_value` для конкретного ученика (`LoadKeyFieldValuesAsync`,
+   `ApplyKeyFieldValues`).
 3. `RunAgentAsync` ведёт цикл (до 10 итераций):
    - `CallCompletionAsync` шлёт `messages` (system + user + история) и `tools`
      (функция `get_attachment_text` с параметрами `response_id`, `attachment_index`).

@@ -125,6 +125,7 @@ public class SyncService
             var worksBaseDir = WorksBaseDir();
             var processed = new HashSet<string>();
             var emlQueue = new List<(Response Response, string FolderName, string Keyword, MimeMessage Message)>();
+            var seenQueue = new List<(IMailFolder Folder, UniqueId Uid)>();
 
             foreach (var subject in subjects)
             {
@@ -159,12 +160,16 @@ public class SyncService
                         continue;
                     }
 
-                    var student = await db.Students.FirstOrDefaultAsync(
+                    var enrolledStudents = db.Enrollments
+                        .Where(e => e.SubjectId == subject.Id)
+                        .Select(e => e.Student!);
+
+                    var student = await enrolledStudents.FirstOrDefaultAsync(
                         s => s.Email != null && s.Email.ToLower() == senderEmail.ToLower());
 
                     if (student is null)
                     {
-                        student = await FindStudentByNameAsync(db, senderName);
+                        student = await FindStudentByNameAsync(enrolledStudents, senderName);
                     }
 
                     var originalEmailRef = string.IsNullOrWhiteSpace(message.MessageId)
@@ -193,7 +198,7 @@ public class SyncService
 
                     if (exists)
                     {
-                        await folder.AddFlagsAsync(uid, MessageFlags.Seen, true);
+                        seenQueue.Add((folder, uid));
                         LogResult(senderEmail, subjectText, "уже создан ранее");
                         continue;
                     }
@@ -208,7 +213,7 @@ public class SyncService
                         EmailSubject = subjectText,
                         NormalizedSubject = NormalizeSubject(subjectText),
                         MatchedKeyword = work.EmailSubjectKeyword,
-                        ReceivedAt = message.Date != default ? message.Date : DateTimeOffset.UtcNow,
+                        ReceivedAt = (message.Date != default ? message.Date : DateTimeOffset.UtcNow).ToUniversalTime(),
                         ParseStatus = ParseStatus.pending,
                         SendStatus = SendStatus.not_sent
                     };
@@ -217,12 +222,17 @@ public class SyncService
 
                     emlQueue.Add((response, folderName, work.EmailSubjectKeyword, message));
 
-                    await folder.AddFlagsAsync(uid, MessageFlags.Seen, true);
+                    seenQueue.Add((folder, uid));
                     LogResult(senderEmail, subjectText, student is null ? "создан (без студента)" : "создан");
                 }
             }
 
             await db.SaveChangesAsync();
+
+            foreach (var (folder, uid) in seenQueue)
+            {
+                await folder.AddFlagsAsync(uid, MessageFlags.Seen, true);
+            }
 
             foreach (var item in emlQueue)
             {
@@ -246,11 +256,13 @@ public class SyncService
 
             try
             {
-                status.Running = false;
-                status.FinishedAt = DateTimeOffset.UtcNow;
-                status.CreatedCount = created;
-                status.NotCreatedCount = skipped;
-                status.Error = ex.Message;
+                db.ChangeTracker.Clear();
+                var freshStatus = await db.SyncStatuses.FirstOrDefaultAsync(s => s.Id == status.Id) ?? status;
+                freshStatus.Running = false;
+                freshStatus.FinishedAt = DateTimeOffset.UtcNow;
+                freshStatus.CreatedCount = created;
+                freshStatus.NotCreatedCount = skipped;
+                freshStatus.Error = ex.Message;
                 await db.SaveChangesAsync();
             }
             catch
@@ -270,7 +282,7 @@ public class SyncService
             && subject.Contains(keyword.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
-    private static async Task<Student?> FindStudentByNameAsync(AppDbContext db, string? senderName)
+    private static async Task<Student?> FindStudentByNameAsync(IQueryable<Student> students, string? senderName)
     {
         if (string.IsNullOrWhiteSpace(senderName))
         {
@@ -283,7 +295,7 @@ public class SyncService
             return null;
         }
 
-        var candidates = await db.Students
+        var candidates = await students
             .Where(s => s.FullName != null)
             .ToListAsync();
 
