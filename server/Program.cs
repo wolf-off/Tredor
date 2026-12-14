@@ -255,6 +255,7 @@ using (var scope = app.Services.CreateScope())
             matched_keyword    TEXT              NOT NULL,
             received_at        TIMESTAMPTZ       NOT NULL DEFAULT now(),
             remarks            TEXT,
+            agent_remarks      TEXT,
             notes              TEXT,
             parse_status       parse_status_enum NOT NULL DEFAULT 'pending',
             parse_error        TEXT,
@@ -275,6 +276,7 @@ using (var scope = app.Services.CreateScope())
         ALTER TABLE response ADD COLUMN IF NOT EXISTS sender_name TEXT;
         ALTER TABLE response ADD COLUMN IF NOT EXISTS sender_email TEXT;
         ALTER TABLE response ADD COLUMN IF NOT EXISTS eml_path TEXT;
+        ALTER TABLE response ADD COLUMN IF NOT EXISTS agent_remarks TEXT;
         ALTER TABLE response DROP CONSTRAINT IF EXISTS response_student_id_fkey;
         ALTER TABLE response ADD CONSTRAINT response_student_id_fkey
             FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE SET NULL;

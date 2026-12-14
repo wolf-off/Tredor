@@ -108,6 +108,11 @@
     <h2 class="section-header">Ответ</h2>
     <form class="form" [formGroup]="form" (ngSubmit)="submit()">
       <label>
+        Ответ железяки
+        <textarea rows="6" [value]="agentRemarks ?? ''" readonly></textarea>
+      </label>
+
+      <label>
         Ответ ученику
         <textarea formControlName="remarks" rows="5"></textarea>
       </label>

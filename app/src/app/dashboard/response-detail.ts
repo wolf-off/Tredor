@@ -26,6 +26,7 @@ export class ResponseDetailComponent implements OnInit {
 
   response: ResponseDetail | null = null;
   email: ResponseEmail | null = null;
+  agentRemarks: string | null = null;
   loading = true;
   saving = false;
   processing = false;
@@ -45,6 +46,7 @@ export class ResponseDetailComponent implements OnInit {
     this.service.getById(id).subscribe({
       next: (r) => {
         this.response = r;
+        this.agentRemarks = r.agentRemarks ?? null;
         this.form.patchValue({ remarks: r.remarks ?? '', notes: r.notes ?? '' });
         this.loading = false;
       },
@@ -129,7 +131,7 @@ export class ResponseDetailComponent implements OnInit {
     this.service.process(this.response.id).subscribe({
       next: (result) => {
         this.processing = false;
-        this.form.controls.remarks.setValue(result.remarks);
+        this.agentRemarks = result.agentRemarks;
       },
       error: (err) => {
         this.processing = false;

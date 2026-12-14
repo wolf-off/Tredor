@@ -178,6 +178,7 @@ CREATE TABLE response (
     matched_keyword    TEXT              NOT NULL,
     received_at        TIMESTAMPTZ       NOT NULL DEFAULT now(),
     remarks            TEXT,
+    agent_remarks      TEXT,
     notes              TEXT,
 
     -- разбор входящего письма
@@ -374,7 +375,8 @@ COMMENT ON COLUMN required_block.name      IS 'Имя блока, наприме
 COMMENT ON COLUMN required_block.is_unique IS 'TRUE — в ответе допускается максимум один артефакт этого блока';
 
 COMMENT ON TABLE  response IS 'Ответ ученика; цепочка — группировка по (тема письма, ученик)';
-COMMENT ON COLUMN response.remarks            IS 'Замечания — видит ученик';
+COMMENT ON COLUMN response.remarks            IS 'Ответ ученику — окончательный текст, отправляемый ученику';
+COMMENT ON COLUMN response.agent_remarks      IS 'Ответ железяки — черновик ответа, сформированный агентом';
 COMMENT ON COLUMN response.notes              IS 'Заметки — видит только преподаватель';
 COMMENT ON COLUMN response.sender_name        IS 'ФИО отправителя из письма (если студент не найден/не связан)';
 COMMENT ON COLUMN response.sender_email       IS 'Почта отправителя из письма (если студент не найден/не связан)';

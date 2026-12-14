@@ -3,6 +3,8 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MimeKit;
@@ -105,6 +107,7 @@ public class ResponsesController(
             response.EmailSubject,
             response.ReceivedAt,
             response.Remarks,
+            response.AgentRemarks,
             response.Notes,
             ErrorStatus(response.SendStatus, response.ParseError, response.FormationError, response.SendingError),
             response.ParseError,
@@ -284,7 +287,7 @@ public class ResponsesController(
             CreatedAt = DateTimeOffset.UtcNow
         });
 
-        response.Remarks = answer;
+        response.AgentRemarks = answer;
         await db.SaveChangesAsync();
 
         return Ok(new ProcessResponseDto(answer));
@@ -293,19 +296,40 @@ public class ResponsesController(
     [HttpPost("responses/{id:long}/reply")]
     public async Task<IActionResult> Reply(long id, [FromBody] ReplyDto dto)
     {
-        var response = await db.Responses.FindAsync(id);
+        var response = await db.Responses
+            .Include(r => r.Student)
+            .FirstOrDefaultAsync(r => r.Id == id);
+
         if (response is null)
         {
             return NotFound();
         }
 
+        var toEmail = response.Student?.Email ?? response.SenderEmail;
+        if (string.IsNullOrWhiteSpace(toEmail))
+        {
+            return Problem("Не указана почта получателя.", statusCode: 400);
+        }
+
         response.Remarks = dto.Remarks;
         response.Notes = dto.Notes;
+
+        try
+        {
+            await SendReplyEmailAsync(toEmail, response.EmailSubject, dto.Remarks);
+        }
+        catch (Exception ex)
+        {
+            response.SendStatus = SendStatus.failed;
+            response.SendingError = ex.Message;
+            await db.SaveChangesAsync();
+            return Problem($"Не удалось отправить письмо: {ex.Message}", statusCode: 502);
+        }
+
         response.SendStatus = SendStatus.sent;
         response.SentAt = DateTimeOffset.UtcNow;
         response.FormationError = null;
         response.SendingError = null;
-
         await db.SaveChangesAsync();
 
         return NoContent();
@@ -369,6 +393,33 @@ public class ResponsesController(
         {
             return 0;
         }
+    }
+
+    private async Task SendReplyEmailAsync(string toEmail, string subject, string body)
+    {
+        var host = configuration["Smtp:Host"];
+        var email = configuration["Smtp:Email"];
+        var password = configuration["Smtp:Password"];
+        var port = configuration.GetValue<int?>("Smtp:Port") ?? 465;
+        var useSsl = configuration.GetValue<bool?>("Smtp:UseSsl") ?? true;
+
+        if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        {
+            throw new InvalidOperationException("Smtp не настроен (Host/Email/Password).");
+        }
+
+        using var client = new SmtpClient();
+        await client.ConnectAsync(host, port, useSsl ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.Auto);
+        await client.AuthenticateAsync(email, password);
+
+        var message = new MimeMessage();
+        message.From.Add(MailboxAddress.Parse(email));
+        message.To.Add(MailboxAddress.Parse(toEmail));
+        message.Subject = $"Re: {subject}";
+        message.Body = new TextPart("plain") { Text = body };
+
+        await client.SendAsync(message);
+        await client.DisconnectAsync(true);
     }
 
     private async Task<MimeMessage?> LoadEmailMessageAsync(long id)

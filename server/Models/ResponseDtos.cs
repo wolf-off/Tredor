@@ -42,6 +42,7 @@ public record ResponseDetailDto(
     string EmailSubject,
     DateTimeOffset ReceivedAt,
     string? Remarks,
+    string? AgentRemarks,
     string? Notes,
     string ErrorStatus,
     string? ParseError,
@@ -60,7 +61,7 @@ public record ResponseEmailDto(string Text, List<EmailAttachmentDto> Attachments
 
 public record AttachmentTextDto(string FileName, string ContentType, string Text);
 
-public record ProcessResponseDto(string Remarks);
+public record ProcessResponseDto(string AgentRemarks);
 
 public class ReplyDto
 {

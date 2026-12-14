@@ -16,6 +16,8 @@
 - `ModelUri` — `gpt://<folder-id>/yandexgpt/latest`.
 - `CompletionUrl` — `https://llm.api.cloud.yandex.net/foundationModels/v1/completion`.
 
+Секция `Smtp` — для отправки ответа ученику (`Host`, `Port`, `UseSsl`, `Email`, `Password`).
+
 ## Общий конвейер (весь сценарий)
 
 1. **Синхронизация почты** (`server/Services/SyncService.cs`): по IMAP читаются
@@ -26,8 +28,10 @@
 3. **Страница ответа** (`/responses/:id`) показывает текст письма и вложения,
    привязанное задание, параметры ученика и артефакты.
 4. **Проверка (ИИ)** — кнопка «Запустить обработку» → `POST /api/responses/{id}/process`.
-5. **Ответ ученику** — результат агента попадает в `response.remarks`; преподаватель
-   редактирует и отправляет (`POST /api/responses/{id}/reply` → `send_status = sent`).
+5. **Ответ ученику** — результат агента попадает в `response.agent_remarks`
+   («Ответ железяки»); преподаватель пишет финальный текст в `response.remarks`
+   («Ответ ученику») и отправляет (`POST /api/responses/{id}/reply`): письмо уходит
+   ученику по SMTP, затем `send_status = sent`.
 
 ## Поток проверки (function calling)
 
@@ -46,7 +50,9 @@
    - Извлечённый текст сохраняется в `agent_file_text`.
    - Результат отправляется обратно сообщением `role: "assistant"` +
      `toolResultList.toolResults[].functionResult.{name, content}`.
-4. Итоговый ответ сохраняется в `agent_answer` и `response.remarks`.
+4. Итоговый ответ сохраняется в `agent_answer` и `response.agent_remarks`
+   («Ответ железяки»). Поле `response.remarks` («Ответ ученику») остаётся пустым
+   до тех пор, пока преподаватель не заполнит его.
 
 ## Формат function calling (YandexGPT)
 

@@ -45,6 +45,7 @@ export interface ResponseDetail {
   emailSubject: string;
   receivedAt: string;
   remarks?: string | null;
+  agentRemarks?: string | null;
   notes?: string | null;
   errorStatus: string;
   parseError?: string | null;
@@ -75,5 +76,5 @@ export interface ResponseEmail {
 }
 
 export interface ProcessResult {
-  remarks: string;
+  agentRemarks: string;
 }

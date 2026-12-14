@@ -14,6 +14,7 @@ public class Response
     public string MatchedKeyword { get; set; } = default!;
     public DateTimeOffset ReceivedAt { get; set; }
     public string? Remarks { get; set; }
+    public string? AgentRemarks { get; set; }
     public string? Notes { get; set; }
     public ParseStatus ParseStatus { get; set; }
     public string? ParseError { get; set; }

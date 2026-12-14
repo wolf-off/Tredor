@@ -214,6 +214,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasColumnName("received_at");
             entity.Property(x => x.Remarks)
                 .HasColumnName("remarks");
+            entity.Property(x => x.AgentRemarks)
+                .HasColumnName("agent_remarks");
             entity.Property(x => x.Notes)
                 .HasColumnName("notes");
             entity.Property(x => x.ParseStatus)

@@ -104,7 +104,8 @@ DDL (`server/Program.cs`). Модели EF Core — в `server/Models/`, мап�
 | `normalized_subject` | TEXT | Тема без `Re:`/`Fwd:`/`Ответ:` — ключ группировки цепочки |
 | `matched_keyword` | TEXT | Ключевое слово, по которому письмо привязано к заданию |
 | `received_at` | TIMESTAMPTZ | Дата получения |
-| `remarks` | TEXT | Ответ ученику (сюда пишется ответ агента) |
+| `remarks` | TEXT | Ответ ученику — окончательный текст, отправляемый ученику |
+| `agent_remarks` | TEXT | Ответ железяки — черновик, сформированный агентом |
 | `notes` | TEXT | Личные заметки преподавателя |
 | `parse_status` | `parse_status_enum` | `pending` / `parsing` / `parsed` / `failed` |
 | `parse_error` | TEXT | |
