@@ -17,6 +17,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AttendanceDay> AttendanceDays => Set<AttendanceDay>();
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
     public DbSet<SyncStatus> SyncStatuses => Set<SyncStatus>();
+    public DbSet<AgentFileText> AgentFileTexts => Set<AgentFileText>();
+    public DbSet<AgentAnswer> AgentAnswers => Set<AgentAnswer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -378,6 +380,29 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasColumnName("not_created_count");
             entity.Property(x => x.Error)
                 .HasColumnName("error");
+        });
+
+        modelBuilder.Entity<AgentFileText>(entity =>
+        {
+            entity.ToTable("agent_file_text");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.ResponseId).HasColumnName("response_id");
+            entity.Property(x => x.AttachmentIndex).HasColumnName("attachment_index");
+            entity.Property(x => x.FileName).HasColumnName("file_name");
+            entity.Property(x => x.ContentType).HasColumnName("content_type");
+            entity.Property(x => x.Text).HasColumnName("text").IsRequired();
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at");
+        });
+
+        modelBuilder.Entity<AgentAnswer>(entity =>
+        {
+            entity.ToTable("agent_answer");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.ResponseId).HasColumnName("response_id");
+            entity.Property(x => x.Text).HasColumnName("text").IsRequired();
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at");
         });
     }
 }

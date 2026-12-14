@@ -277,6 +277,13 @@ public class ResponsesController(
             return Problem("Агент не вернул текст ответа.", statusCode: 502);
         }
 
+        db.AgentAnswers.Add(new AgentAnswer
+        {
+            ResponseId = id,
+            Text = answer,
+            CreatedAt = DateTimeOffset.UtcNow
+        });
+
         response.Remarks = answer;
         await db.SaveChangesAsync();
 
@@ -705,7 +712,25 @@ public class ResponsesController(
                 : 0;
 
             var dto = await LoadAttachmentTextAsync(responseId, index);
-            result = dto?.Text ?? "Ошибка: вложение не найдено или его текст недоступен.";
+            if (dto is not null)
+            {
+                db.AgentFileTexts.Add(new AgentFileText
+                {
+                    ResponseId = responseId,
+                    AttachmentIndex = index,
+                    FileName = dto.FileName,
+                    ContentType = dto.ContentType,
+                    Text = dto.Text,
+                    CreatedAt = DateTimeOffset.UtcNow
+                });
+                await db.SaveChangesAsync();
+
+                result = dto.Text;
+            }
+            else
+            {
+                result = "Ошибка: вложение не найдено или его текст недоступен.";
+            }
         }
 
         logger.LogInformation("Инструмент {Tool} вернул: {Result}", name, result);

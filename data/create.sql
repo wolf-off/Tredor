@@ -9,6 +9,8 @@ BEGIN;
 DROP VIEW   IF EXISTS v_response_chain;
 DROP TRIGGER IF EXISTS trg_artifact_uniqueness ON response_artifact;
 DROP FUNCTION IF EXISTS fn_check_artifact_uniqueness();
+DROP TABLE  IF EXISTS agent_answer            CASCADE;
+DROP TABLE  IF EXISTS agent_file_text         CASCADE;
 DROP TABLE  IF EXISTS sync_status             CASCADE;
 DROP TABLE  IF EXISTS response_artifact       CASCADE;
 DROP TABLE  IF EXISTS response                CASCADE;
@@ -325,6 +327,29 @@ CREATE TABLE sync_status (
 );
 
 -- ------------------------------------------------------------
+-- 15. Тексты файлов, отправленные агенту (tool results)
+-- ------------------------------------------------------------
+CREATE TABLE agent_file_text (
+    id               BIGSERIAL   PRIMARY KEY,
+    response_id      BIGINT      NOT NULL REFERENCES response(id) ON DELETE CASCADE,
+    attachment_index INT         NOT NULL,
+    file_name        TEXT,
+    content_type     TEXT,
+    text             TEXT        NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ------------------------------------------------------------
+-- 16. Итоговый ответ агента
+-- ------------------------------------------------------------
+CREATE TABLE agent_answer (
+    id          BIGSERIAL   PRIMARY KEY,
+    response_id BIGINT      NOT NULL REFERENCES response(id) ON DELETE CASCADE,
+    text        TEXT        NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ------------------------------------------------------------
 -- Комментарии
 -- ------------------------------------------------------------
 COMMENT ON TABLE  subject  IS 'Справочник предметов/курсов';
@@ -382,6 +407,17 @@ COMMENT ON COLUMN sync_status.finished_at       IS 'Момент заверше�
 COMMENT ON COLUMN sync_status.created_count     IS 'Сколько ответов создано при последней синхронизации';
 COMMENT ON COLUMN sync_status.not_created_count IS 'Сколько писем осталось без ответа (не создано)';
 COMMENT ON COLUMN sync_status.error             IS 'Текст ошибки, если синхронизация завершилась с ошибкой';
+
+COMMENT ON TABLE  agent_file_text IS 'Текст файла, распарсенный и отправленный агенту при проверке';
+COMMENT ON COLUMN agent_file_text.response_id      IS 'Ответ, при проверке которого использовался файл';
+COMMENT ON COLUMN agent_file_text.attachment_index IS 'Индекс вложения в .eml';
+COMMENT ON COLUMN agent_file_text.file_name        IS 'Имя файла вложения';
+COMMENT ON COLUMN agent_file_text.content_type     IS 'MIME-тип вложения';
+COMMENT ON COLUMN agent_file_text.text             IS 'Извлечённый текст файла';
+
+COMMENT ON TABLE  agent_answer IS 'Итоговый ответ агента по проверке ответа';
+COMMENT ON COLUMN agent_answer.response_id IS 'Ответ, по которому агент сформировал ответ ученику';
+COMMENT ON COLUMN agent_answer.text        IS 'Текст ответа агента';
 
 -- ------------------------------------------------------------
 -- Вьюха для восстановления цепочек
