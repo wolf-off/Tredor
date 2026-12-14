@@ -165,7 +165,7 @@ export class Attendance implements OnInit {
       studentId: s.studentId,
       fullName: s.fullName,
       email: s.email,
-      present: true
+      present: false
     }));
     this.showDayModal = true;
   }

@@ -58,6 +58,10 @@ public record EmailAttachmentDto(string FileName, string ContentType, long Size)
 
 public record ResponseEmailDto(string Text, List<EmailAttachmentDto> Attachments);
 
+public record AttachmentTextDto(string FileName, string ContentType, string Text);
+
+public record ProcessResponseDto(string Remarks);
+
 public class ReplyDto
 {
     [Required(AllowEmptyStrings = false)]

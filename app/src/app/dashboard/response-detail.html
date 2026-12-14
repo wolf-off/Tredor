@@ -52,7 +52,9 @@
       <a class="btn" title="Перейти к заданию" [routerLink]="['/subjects', response.subjectId, 'works', response.workId]">
         Задание: {{ response.workTitle }}
       </a>
-      <button class="btn btn-primary" title="Запустить обработку ответа">Запустить обработку</button>
+      <button class="btn btn-primary" title="Запустить проверку ответа агентом" (click)="process()" [disabled]="processing">
+        {{ processing ? 'Обработка…' : 'Запустить обработку' }}
+      </button>
     </div>
 
     @if (response.keyFields.length) {

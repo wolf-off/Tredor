@@ -28,6 +28,7 @@ export class ResponseDetailComponent implements OnInit {
   email: ResponseEmail | null = null;
   loading = true;
   saving = false;
+  processing = false;
   error: string | null = null;
 
   attachmentModal: AttachmentModal | null = null;
@@ -115,6 +116,26 @@ export class ResponseDetailComponent implements OnInit {
 
   resourceUrl(url: string): SafeResourceUrl {
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  process(): void {
+    if (!this.response || this.processing) {
+      return;
+    }
+
+    this.processing = true;
+    this.error = null;
+
+    this.service.process(this.response.id).subscribe({
+      next: (result) => {
+        this.processing = false;
+        this.form.controls.remarks.setValue(result.remarks);
+      },
+      error: (err) => {
+        this.processing = false;
+        this.error = err?.error?.message ?? err?.message ?? 'Не удалось обработать ответ';
+      }
+    });
   }
 
   submit(): void {

@@ -3,6 +3,12 @@
   max-height: calc(100vh - 12rem);
 }
 
+.attendance-table {
+  overflow: visible;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
 .attendance-table th,
 .attendance-table td {
   padding: 0.1rem 0.3rem;
@@ -45,6 +51,31 @@
 .attendance-table .day-col {
   text-align: center;
   min-width: 3.25rem;
+}
+
+.attendance-table th.percent-col,
+.attendance-table td.percent-col {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: #fff;
+}
+
+.attendance-table th.percent-col {
+  background: #f0f3f6;
+}
+
+.attendance-table th.student-col,
+.attendance-table td.student-col {
+  position: sticky;
+  left: 2.5rem;
+  z-index: 2;
+  background: #fff;
+  box-shadow: 2px 0 0 0 #e4e7eb;
+}
+
+.attendance-table th.student-col {
+  background: #f0f3f6;
 }
 
 .day-header {

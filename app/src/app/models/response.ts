@@ -73,3 +73,7 @@ export interface ResponseEmail {
   text: string;
   attachments: EmailAttachment[];
 }
+
+export interface ProcessResult {
+  remarks: string;
+}
